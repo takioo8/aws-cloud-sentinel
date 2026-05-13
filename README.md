@@ -12,6 +12,13 @@ AWS Cloud Sentinel is a cloud-native, open-source network performance monitoring
 - [Architecture at a Glance](#architecture-at-a-glance)
 - [Prerequisites](#prerequisites)
 - [Quickstart Deployment](#quickstart-deployment)
+  - [Step 0 — Verify Prerequisites](#step-0--verify-prerequisites)
+  - [Step 1 — Clone and Configure](#step-1--clone-and-configure)
+  - [Step 2 — Provision Infrastructure with Terraform](#step-2--provision-infrastructure-with-terraform)
+  - [Step 3 — Post-Provisioning Configuration with Ansible](#step-3--post-provisioning-configuration-with-ansible)
+  - [Step 4 — Verify Deployment](#step-4--verify-deployment)
+  - [Step 5 — Run Validation Tests](#step-5--run-validation-tests)
+  - [Step 6 — Cleanup](#step-6--cleanup)
 - [Prometheus Exporters](#prometheus-exporters)
 - [Grafana Dashboards](#grafana-dashboards)
 - [Alerting Pipeline](#alerting-pipeline)
@@ -104,6 +111,38 @@ ssh-keygen -t rsa -b 4096 -f ~/.ssh/aws-cloud-sentinel -N ""
 ---
 
 ## Quickstart Deployment
+
+### Step 0 — Verify Prerequisites
+
+Before deploying, ensure all required tools are installed and meet the minimum version requirements. Run the following one-liner to check everything at once:
+
+```bash
+# Check all prerequisite versions in a single command
+echo "=== Checking Prerequisites ===" && \
+echo -n "Terraform:   " && terraform version 2>/dev/null | head -1 || echo "❌ NOT INSTALLED — https://developer.hashicorp.com/terraform/downloads" && \
+echo -n "AWS CLI:     " && aws --version 2>/dev/null || echo "❌ NOT INSTALLED — https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html" && \
+echo -n "Ansible:     " && ansible --version 2>/dev/null | head -1 || echo "❌ NOT INSTALLED — https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html" && \
+echo -n "Git:         " && git --version 2>/dev/null || echo "❌ NOT INSTALLED — https://git-scm.com/downloads" && \
+echo -n "jq:          " && jq --version 2>/dev/null || echo "❌ NOT INSTALLED — https://stedolan.github.io/jq/" && \
+echo -n "SSH:         " && ssh -V 2>&1 | head -1 || echo "❌ NOT INSTALLED" && \
+echo "=== AWS Configuration ===" && \
+aws sts get-caller-identity 2>/dev/null && echo "✅ AWS credentials valid" || echo "❌ AWS CLI not configured — run 'aws configure'" && \
+echo "=== Prerequisite Check Complete ==="
+```
+
+**What this checks:**
+
+| Check | Minimum Version | What "NOT INSTALLED" Means |
+|-------|----------------|---------------------------|
+| Terraform | ≥ 1.5.0 | Download from [hashicorp.com](https://developer.hashicorp.com/terraform/downloads) |
+| AWS CLI | ≥ 2.0 | Install via [AWS docs](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) |
+| Ansible | ≥ 2.14 | Install via [Ansible docs](https://docs.ansible.com/ansible/latest/installation_guide/intro_installation.html) |
+| Git | ≥ 2.30 | Download from [git-scm.com](https://git-scm.com/downloads) |
+| jq | ≥ 1.6 | Download from [stedolan.github.io/jq](https://stedolan.github.io/jq/) |
+| SSH client | Any modern | Included with macOS/Linux; use [OpenSSH for Windows](https://docs.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse) |
+| AWS credentials | Valid session | Run `aws configure` with your Access Key ID and Secret Access Key |
+
+> **All checks passed?** Proceed to Step 1. If any tool shows "NOT INSTALLED", follow the download link before continuing.
 
 ### Step 1 — Clone and Configure
 
@@ -300,10 +339,21 @@ aws-cloud-sentinel/
 │   └ styles.css                           ← Landing page styles
 ├── js/
 │   └ main.js                              ← Landing page scripts
+├── aiops/
+│   ├── inference-engine/                  ← AIOps ML inference engine (Flask)
+│   │   ├── models/                        ← ML models (anomaly, forecast, RCA, NLP)
+│   │   ├── requirements.txt               ← Python dependencies
+│   │   └ systemd/                         ← Systemd unit for AIOps engine
+│   ├── remediation-playbooks/             ← YAML-based self-healing playbooks
+│   ├── chatops/                           ← Slack/Teams bot integration
+│   ├── knowledge-graph/                   ← Neo4j topology & incident graph
+│   └── config/                            ← SLO definitions, escalation policies
 ├── docs/
 │   ├── architecture.md                    ← Full architecture with Mermaid diagrams
 │   ├── deployment-guide.md                ← Step-by-step provisioning instructions
-│   └── operational-runbook.md             ← Alert response & troubleshooting
+│   ├── operational-runbook.md             ← Alert response & troubleshooting
+│   ├── methodology.md                     ← IaC, observability, security methodologies
+│   └── feature-plan.md                    ← AIOps roadmap (18 features, 3 horizons)
 ├── exporters/
 │   └ cloudwatch-exporter.yml              ← CloudWatch Exporter config (RDS + EC2 metrics)
 ├── grafana/
@@ -353,7 +403,7 @@ aws-cloud-sentinel/
 │           └ outputs.tf                   ← Security module outputs (ARNs, SG IDs)
 ```
 
-**38 files** across 4 layers: Infrastructure (Terraform), Observability (Prometheus), Visualization (Grafana), Documentation (docs).
+**40+ files** across 5 layers: Infrastructure (Terraform), Observability (Prometheus), Visualization (Grafana), AIOps (ML engine, playbooks, knowledge graph), Documentation (docs).
 
 ---
 
@@ -364,6 +414,8 @@ aws-cloud-sentinel/
 | **Architecture** | [`docs/architecture.md`](docs/architecture.md) | System overview, network topology, component architecture, data flow diagrams (Mermaid), security architecture, alerting pipeline, scalability analysis, version matrix |
 | **Deployment Guide** | [`docs/deployment-guide.md`](docs/deployment-guide.md) | Prerequisites, 7-step deployment walkthrough, verification procedures, iPerf3/FIS testing, post-deployment config, cleanup, troubleshooting |
 | **Operational Runbook** | [`docs/operational-runbook.md`](docs/operational-runbook.md) | Alert response procedures (7 alerts), 3 common incident scenarios, health check commands, log locations, backup/recovery, maintenance procedures, escalation matrix, post-incident review template |
+| **Methodology** | [`docs/methodology.md`](docs/methodology.md) | Comprehensive technical methodologies: IaC (Terraform modular design), observability (Prometheus/Grafana/Alertmanager), security (defense-in-depth, IAM, KMS, GuardDuty), deployment (declarative pipeline), incident response (SRE-based triage and escalation) |
+| **Feature Plan** | [`docs/feature-plan.md`](docs/feature-plan.md) | AIOps roadmap: 18 features across 3 horizons — Intelligent Observability (ML anomaly detection, forecasting, NLP), Automated Response (AI incident response, RCA, self-healing), Predictive Operations (cost intelligence, security prediction, SLO management) |
 
 ---
 

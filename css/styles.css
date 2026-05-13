@@ -1565,7 +1565,7 @@ strong {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .stat-card--chart:last-child {
+  .stat-card--numbers {
     grid-column: span 2;
   }
 
@@ -1613,7 +1613,7 @@ strong {
     grid-template-columns: repeat(4, 1fr);
   }
 
-  .stat-card--chart:last-child {
+  .stat-card--numbers {
     grid-column: span 1;
   }
 

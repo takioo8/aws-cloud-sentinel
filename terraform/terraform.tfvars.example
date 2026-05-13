@@ -1,0 +1,53 @@
+# =============================================================================
+# AWS Cloud Sentinel — Example Terraform Variables
+# =============================================================================
+# Copy this file to terraform.tfvars and customize the values.
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# IMPORTANT: Never commit terraform.tfvars to version control!
+
+# --- General ---
+project_name = "aws-cloud-sentinel"
+aws_region   = "us-east-1"
+availability_zone = "us-east-1a"
+
+common_tags = {
+  Project     = "aws-cloud-sentinel"
+  Environment = "demo"
+  ManagedBy   = "terraform"
+}
+
+# --- SSH Key ---
+# Generate with: ssh-keygen -t rsa -b 4096 -f ~/.ssh/aws-cloud-sentinel
+# Then paste the contents of the .pub file below:
+ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQ..."
+
+# --- Networking ---
+vpc_cidr            = "10.0.0.0/16"
+public_subnet_cidr  = "10.0.1.0/24"
+private_subnet_cidr = "10.0.2.0/24"
+
+# --- Compute ---
+monitoring_instance_type = "t3.medium"
+web_instance_type        = "t3.micro"
+bastion_instance_type    = "t3.micro"
+
+# --- Database ---
+db_engine         = "mysql"
+db_engine_version = "8.0.35"
+db_instance_class = "db.t3.micro"
+db_name           = "cloudsentinel"
+db_username       = "admin"
+db_password       = "ChangeMe123!Please"
+
+# --- Security ---
+# Restrict these in production!
+allowed_ssh_cidrs     = ["0.0.0.0/0"]   # Change to your IP: ["203.0.113.5/32"]
+allowed_grafana_cidrs = ["0.0.0.0/0"]   # Change to your IP: ["203.0.113.5/32"]
+enable_guardduty      = true
+
+# --- Alerting ---
+# Verify these emails in AWS SES before deploying
+ses_sender_email = "alerts@example.com"
+alert_email      = "admin@example.com"

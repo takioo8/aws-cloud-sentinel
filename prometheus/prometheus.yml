@@ -1,0 +1,134 @@
+# =============================================================================
+# AWS Cloud Sentinel — Prometheus Configuration
+# =============================================================================
+# This file is deployed to /etc/prometheus/prometheus.yml on the monitoring hub.
+# The WEB_SERVER_PLACEHOLDER is replaced at bootstrap time with the actual
+# private IP of the web server.
+
+global:
+  scrape_interval: 15s
+  scrape_timeout: 10s
+  evaluation_interval: 15s
+
+  external_labels:
+    environment: "aws-cloud-sentinel"
+    region: "us-east-1"
+    project: "cloud-sentinel"
+
+# =============================================================================
+# Alertmanager
+# =============================================================================
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - 'localhost:9093'
+      scheme: http
+      timeout: 10s
+      api_version: v2
+
+# =============================================================================
+# Rule Files
+# =============================================================================
+rule_files:
+  - /etc/prometheus/alert.rules.yml
+  - /etc/prometheus/recording.rules.yml
+
+# =============================================================================
+# Scrape Configurations
+# =============================================================================
+scrape_configs:
+
+  # --- Prometheus Self-Monitoring ---
+  - job_name: 'prometheus'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets:
+          - 'localhost:9090'
+        labels:
+          service: 'prometheus'
+          instance_type: 'monitoring-hub'
+
+  # --- Node Exporter — Monitoring Hub ---
+  - job_name: 'node_exporter_monitoring'
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+    static_configs:
+      - targets:
+          - 'localhost:9100'
+        labels:
+          service: 'node-exporter'
+          instance_type: 'monitoring-hub'
+          host: 'monitoring-hub'
+
+  # --- Node Exporter — Web Server ---
+  - job_name: 'node_exporter_web'
+    metrics_path: '/metrics'
+    scrape_interval: 15s
+    static_configs:
+      - targets:
+          - 'WEB_SERVER_PLACEHOLDER:9100'
+        labels:
+          service: 'node-exporter'
+          instance_type: 'web-server'
+          host: 'web-server'
+
+  # --- CloudWatch Exporter — AWS Service Metrics ---
+  - job_name: 'cloudwatch_exporter'
+    metrics_path: '/metrics'
+    scrape_interval: 60s
+    scrape_timeout: 30s
+    static_configs:
+      - targets:
+          - 'localhost:9106'
+        labels:
+          service: 'cloudwatch-exporter'
+          instance_type: 'monitoring-hub'
+
+  # --- Nginx Metrics (if stub_status enabled on web server) ---
+  - job_name: 'nginx'
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - 'WEB_SERVER_PLACEHOLDER:9113'
+        labels:
+          service: 'nginx'
+          instance_type: 'web-server'
+
+  # --- Blackbox Exporter — HTTP/TCP Probes ---
+  - job_name: 'blackbox_http'
+    metrics_path: '/probe'
+    scrape_interval: 30s
+    params:
+      module: ['http_2xx']
+    static_configs:
+      - targets:
+          - 'http://WEB_SERVER_PLACEHOLDER:80'
+        labels:
+          service: 'web-health'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 'localhost:9115'
+
+  - job_name: 'blackbox_tcp'
+    metrics_path: '/probe'
+    scrape_interval: 30s
+    params:
+      module: ['tcp_connect']
+    static_configs:
+      - targets:
+          - 'RDS_ENDPOINT_PLACEHOLDER:3306'
+        labels:
+          service: 'rds-connectivity'
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 'localhost:9115'

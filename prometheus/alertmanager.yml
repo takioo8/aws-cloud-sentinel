@@ -1,0 +1,147 @@
+# =============================================================================
+# AWS Cloud Sentinel — Alertmanager Configuration
+# =============================================================================
+# Deployed to /etc/alertmanager/alertmanager.yml on the monitoring hub.
+# Routes alerts via AWS SES (email) and optionally AWS SNS (SMS/chat).
+
+global:
+  # AWS SES SMTP endpoint (region-specific)
+  smtp_smarthost: 'email-smtp.us-east-1.amazonaws.com:587'
+  smtp_from: 'alerts@example.com'
+  smtp_auth_username: ''
+  smtp_auth_password: ''
+  smtp_require_tls: true
+
+  # Resolve timeout: how long to wait before sending a resolved notification
+  resolve_timeout: 5m
+
+# =============================================================================
+# Routing Tree
+# =============================================================================
+route:
+  # Default receiver
+  receiver: 'email-alerts'
+
+  # Grouping: alerts with the same labels are grouped together
+  group_by:
+    - alertname
+    - severity
+    - category
+
+  # How long to wait for additional alerts in the same group
+  group_wait: 30s
+
+  # How long to wait before sending a notification for the same group
+  group_interval: 5m
+
+  # How long to wait before re-sending a notification for the same alert
+  repeat_interval: 4h
+
+  # Child routes for specific severity levels
+  routes:
+    # Critical alerts — notify immediately, repeat every hour
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 10s
+      group_interval: 2m
+      repeat_interval: 1h
+
+    # Warning alerts — standard routing
+    - match:
+        severity: warning
+      receiver: 'email-alerts'
+      group_interval: 10m
+      repeat_interval: 4h
+
+    # Database-specific alerts
+    - match:
+        category: database
+      receiver: 'email-alerts'
+      group_interval: 5m
+
+    # Network-specific alerts
+    - match:
+        category: network
+      receiver: 'email-alerts'
+      group_interval: 5m
+
+# =============================================================================
+# Inhibit Rules
+# =============================================================================
+# Prevent alert storms: suppress lower-severity alerts when a higher-severity
+# alert for the same target is already firing.
+inhibit_rules:
+  # Critical CPU suppresses warning CPU for the same instance
+  - source_match:
+      severity: critical
+      alertname: CriticalCPUUsage
+    target_match:
+      severity: warning
+      alertname: HighCPUUsage
+    equal:
+      - instance
+
+  # Critical memory suppresses warning memory for the same instance
+  - source_match:
+      severity: critical
+      alertname: CriticalMemoryUsage
+    target_match:
+      severity: warning
+      alertname: HighMemoryUsage
+    equal:
+      - instance
+
+  # InstanceDown suppresses all other alerts for that instance
+  - source_match:
+      alertname: InstanceDown
+    target_match_re:
+      alertname: ~".*"
+    equal:
+      - instance
+
+# =============================================================================
+# Receivers
+# =============================================================================
+receivers:
+  # --- Email Alerts (AWS SES) ---
+  - name: 'email-alerts'
+    email_configs:
+      - to: 'admin@example.com'
+        send_resolved: true
+        html: |
+          {{ template "email.default.html" . }}
+        headers:
+          Subject: '[AWS Cloud Sentinel] {{ .GroupLabels.severity | toUpper }}: {{ .GroupLabels.alertname }}'
+        # Optional: CC additional recipients
+        # cc: 'team@example.com'
+
+  # --- Critical Alerts (Email + SNS) ---
+  - name: 'critical-alerts'
+    email_configs:
+      - to: 'admin@example.com'
+        send_resolved: true
+        html: |
+          {{ template "email.default.html" . }}
+        headers:
+          Subject: '[CRITICAL] AWS Cloud Sentinel: {{ .GroupLabels.alertname }}'
+    sns_configs:
+      - topic_arn: 'arn:aws:sns:us-east-1:123456789012:aws-cloud-sentinel-alerts'
+        sigv4:
+          region: us-east-1
+        attributes:
+          key: severity
+          value: critical
+
+  # --- SNS Only (for chat integrations like Slack via Lambda) ---
+  - name: 'sns-alerts'
+    sns_configs:
+      - topic_arn: 'arn:aws:sns:us-east-1:123456789012:aws-cloud-sentinel-alerts'
+        sigv4:
+          region: us-east-1
+
+# =============================================================================
+# Templates
+# =============================================================================
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'

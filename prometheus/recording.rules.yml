@@ -1,0 +1,91 @@
+# =============================================================================
+# AWS Cloud Sentinel — Recording Rules
+# =============================================================================
+# Pre-computed metrics for dashboard performance and query optimization.
+# Deployed to /etc/prometheus/recording.rules.yml
+
+groups:
+
+  # ===========================================================================
+  # CPU Recording Rules
+  # ===========================================================================
+  - name: cpu_recording_rules
+    interval: 30s
+    rules:
+      - record: instance:cpu_utilization:rate5m
+        expr: |
+          100 - (avg by (instance, host) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+      - record: instance:cpu_utilization:rate15m
+        expr: |
+          100 - (avg by (instance, host) (rate(node_cpu_seconds_total{mode="idle"}[15m])) * 100)
+
+      - record: instance:cpu_utilization:rate1h
+        expr: |
+          100 - (avg by (instance, host) (rate(node_cpu_seconds_total{mode="idle"}[1h])) * 100)
+
+  # ===========================================================================
+  # Memory Recording Rules
+  # ===========================================================================
+  - name: memory_recording_rules
+    interval: 30s
+    rules:
+      - record: instance:memory_usage_percent:avg
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100
+
+      - record: instance:memory_used_gb:avg
+        expr: |
+          (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / 1024 / 1024 / 1024
+
+  # ===========================================================================
+  # Disk Recording Rules
+  # ===========================================================================
+  - name: disk_recording_rules
+    interval: 30s
+    rules:
+      - record: instance:disk_usage_percent:avg
+        expr: |
+          (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100
+
+      - record: instance:disk_read_bytes:rate5m
+        expr: rate(node_disk_read_bytes_total[5m])
+
+      - record: instance:disk_write_bytes:rate5m
+        expr: rate(node_disk_written_bytes_total[5m])
+
+  # ===========================================================================
+  # Network Recording Rules
+  # ===========================================================================
+  - name: network_recording_rules
+    interval: 30s
+    rules:
+      - record: instance:network_receive_bytes:rate5m
+        expr: rate(node_network_receive_bytes_total{device!="lo"}[5m])
+
+      - record: instance:network_transmit_bytes:rate5m
+        expr: rate(node_network_transmit_bytes_total{device!="lo"}[5m])
+
+      - record: instance:network_receive_packets:rate5m
+        expr: rate(node_network_receive_packets_total{device!="lo"}[5m])
+
+      - record: instance:network_transmit_packets:rate5m
+        expr: rate(node_network_transmit_packets_total{device!="lo"}[5m])
+
+      - record: instance:network_bandwidth_mbps:rate5m
+        expr: |
+          (rate(node_network_receive_bytes_total{device!="lo"}[5m]) + rate(node_network_transmit_bytes_total{device!="lo"}[5m])) * 8 / 1000000
+
+  # ===========================================================================
+  # Uptime Recording Rules
+  # ===========================================================================
+  - name: uptime_recording_rules
+    interval: 30s
+    rules:
+      - record: instance:uptime_hours:avg
+        expr: |
+          (time() - node_boot_time_seconds) / 3600
+
+      - record: job:availability:rate1h
+        expr: |
+          avg_over_time(up[1h]) * 100

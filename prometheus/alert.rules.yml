@@ -1,0 +1,328 @@
+# =============================================================================
+# AWS Cloud Sentinel — Alert Rules
+# =============================================================================
+# Deployed to /etc/prometheus/alert.rules.yml
+
+groups:
+
+  # ===========================================================================
+  # Host-Level Alerts
+  # ===========================================================================
+  - name: host_alerts
+    interval: 30s
+    rules:
+
+      # --- High CPU Usage ---
+      - alert: HighCPUUsage
+        expr: |
+          100 - (avg by (instance, host) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "High CPU usage on {{ $labels.host }} ({{ $labels.instance }})"
+          description: "CPU usage is {{ $value | humanize }}% on {{ $labels.host }} for more than 5 minutes."
+          runbook_url: "https://github.com/your-org/aws-cloud-sentinel/docs/operational-runbook.md#high-cpu-usage"
+
+      - alert: CriticalCPUUsage
+        expr: |
+          100 - (avg by (instance, host) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 95
+        for: 2m
+        labels:
+          severity: critical
+          category: resource
+        annotations:
+          summary: "Critical CPU usage on {{ $labels.host }} ({{ $labels.instance }})"
+          description: "CPU usage is {{ $value | humanize }}% on {{ $labels.host }}. Immediate action required."
+          runbook_url: "https://github.com/your-org/aws-cloud-sentinel/docs/operational-runbook.md#critical-cpu-usage"
+
+      # --- High Memory Usage ---
+      - alert: HighMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "High memory usage on {{ $labels.host }} ({{ $labels.instance }})"
+          description: "Memory usage is {{ $value | humanize }}% on {{ $labels.host }} for more than 5 minutes."
+          runbook_url: "https://github.com/your-org/aws-cloud-sentinel/docs/operational-runbook.md#high-memory-usage"
+
+      - alert: CriticalMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 95
+        for: 2m
+        labels:
+          severity: critical
+          category: resource
+        annotations:
+          summary: "Critical memory usage on {{ $labels.host }} ({{ $labels.instance }})"
+          description: "Memory usage is {{ $value | humanize }}% on {{ $labels.host }}. System may OOM."
+          runbook_url: "https://github.com/your-org/aws-cloud-sentinel/docs/operational-runbook.md#critical-memory-usage"
+
+      # --- High Disk Usage ---
+      - alert: HighDiskUsage
+        expr: |
+          (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "High disk usage on {{ $labels.host }} ({{ $labels.instance }})"
+          description: "Disk usage is {{ $value | humanize }}% on {{ $labels.host }} root volume."
+          runbook_url: "https://github.com/your-org/aws-cloud-sentinel/docs/operational-runbook.md#high-disk-usage"
+
+      - alert: CriticalDiskUsage
+        expr: |
+          (1 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 92
+        for: 2m
+        labels:
+          severity: critical
+          category: resource
+        annotations:
+          summary: "Critical disk usage on {{ $labels.host }} ({{ $labels.instance }})"
+          description: "Disk usage is {{ $value | humanize }}% on {{ $labels.host }}. Risk of disk full."
+          runbook_url: "https://github.com/your-org/aws-cloud-sentinel/docs/operational-runbook.md#critical-disk-usage"
+
+      # --- Disk I/O Saturation ---
+      - alert: HighDiskIO
+        expr: |
+          rate(node_disk_io_time_seconds_total{device=~"nvme.*|xvd.*"}[5m]) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+          category: resource
+        annotations:
+          summary: "High disk I/O on {{ $labels.host }} ({{ $labels.device }})"
+          description: "Disk I/O utilization is {{ $value | humanize }}% on {{ $labels.host }} device {{ $labels.device }}."
+
+  # ===========================================================================
+  # Network Alerts
+  # ===========================================================================
+  - name: network_alerts
+    interval: 30s
+    rules:
+
+      # --- Network Receive Errors ---
+      - alert: NetworkReceiveErrors
+        expr: |
+          rate(node_network_receive_errs_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          category: network
+        annotations:
+          summary: "Network receive errors on {{ $labels.host }} ({{ $labels.device }})"
+          description: "Receiving {{ $value | humanize }} errors/sec on interface {{ $labels.device }}."
+
+      # --- Network Transmit Errors ---
+      - alert: NetworkTransmitErrors
+        expr: |
+          rate(node_network_transmit_errs_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          category: network
+        annotations:
+          summary: "Network transmit errors on {{ $labels.host }} ({{ $labels.device }})"
+          description: "Transmitting {{ $value | humanize }} errors/sec on interface {{ $labels.device }}."
+
+      # --- Network Saturation (Bandwidth > 80%) ---
+      - alert: NetworkBandwidthSaturation
+        expr: |
+          (rate(node_network_receive_bytes_total[5m]) / 125000000) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: network
+        annotations:
+          summary: "Network bandwidth saturation on {{ $labels.host }}"
+          description: "Network receive bandwidth at {{ $value | humanize }}% of 1 Gbps on {{ $labels.host }}."
+
+  # ===========================================================================
+  # Service Health Alerts
+  # ===========================================================================
+  - name: service_alerts
+    interval: 30s
+    rules:
+
+      # --- Instance Down ---
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "Instance {{ $labels.instance }} is DOWN"
+          description: "The target {{ $labels.instance }} ({{ $labels.host }}) has been unreachable for more than 2 minutes."
+          runbook_url: "https://github.com/your-org/aws-cloud-sentinel/docs/operational-runbook.md#instance-down"
+
+      # --- Prometheus Not Scraping ---
+      - alert: PrometheusScrapeFailure
+        expr: up{job="prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "Prometheus self-scrape is failing"
+          description: "Prometheus cannot scrape itself. Check the Prometheus process."
+
+      # --- Node Exporter Down ---
+      - alert: NodeExporterDown
+        expr: up{job=~"node_exporter.*"} == 0
+        for: 2m
+        labels:
+          severity: warning
+          category: availability
+        annotations:
+          summary: "Node Exporter down on {{ $labels.host }}"
+          description: "Node Exporter on {{ $labels.host }} ({{ $labels.instance }}) is not reachable."
+
+      # --- Web Server HTTP Probe Failure ---
+      - alert: WebServerDown
+        expr: probe_success{job="blackbox_http"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "Web server HTTP health check failing"
+          description: "The web server at {{ $labels.instance }} is not responding to HTTP probes."
+
+      # --- RDS Connectivity Failure ---
+      - alert: RDSConnectivityFailure
+        expr: probe_success{job="blackbox_tcp"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "RDS TCP connectivity failure"
+          description: "Cannot establish TCP connection to RDS at {{ $labels.instance }}."
+
+  # ===========================================================================
+  # RDS Alerts
+  # ===========================================================================
+  - name: rds_alerts
+    interval: 60s
+    rules:
+
+      # --- RDS High CPU ---
+      - alert: RDSHighCPU
+        expr: |
+          aws_rds_cpuutilization_average > 80
+        for: 10m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "RDS high CPU utilization"
+          description: "RDS instance {{ $labels.dbinstance_identifier }} CPU at {{ $value }}% for 10 minutes."
+
+      # --- RDS Low Free Storage ---
+      - alert: RDSLowStorage
+        expr: |
+          aws_rds_freestoragespace_average / 1024 / 1024 / 1024 < 5
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "RDS low free storage"
+          description: "RDS instance {{ $labels.dbinstance_identifier }} has less than 5 GB free storage."
+
+      # --- RDS Critical Low Storage ---
+      - alert: RDSCriticalLowStorage
+        expr: |
+          aws_rds_freestoragespace_average / 1024 / 1024 / 1024 < 2
+        for: 5m
+        labels:
+          severity: critical
+          category: database
+        annotations:
+          summary: "RDS critically low storage"
+          description: "RDS instance {{ $labels.dbinstance_identifier }} has less than 2 GB free storage. Risk of outage."
+
+      # --- RDS High Connection Count ---
+      - alert: RDSHighConnections
+        expr: |
+          aws_rds_databaseconnections_sum > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "RDS high connection count"
+          description: "RDS instance {{ $labels.dbinstance_identifier }} has {{ $value }} active connections."
+
+      # --- RDS High Read Latency ---
+      - alert: RDSHighReadLatency
+        expr: |
+          aws_rds_readlatency_average > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "RDS high read latency"
+          description: "RDS instance {{ $labels.dbinstance_identifier }} read latency is {{ $value }} seconds."
+
+      # --- RDS High Write Latency ---
+      - alert: RDSHighWriteLatency
+        expr: |
+          aws_rds_writelatency_average > 0.1
+        for: 10m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "RDS high write latency"
+          description: "RDS instance {{ $labels.dbinstance_identifier }} write latency is {{ $value }} seconds."
+
+  # ===========================================================================
+  # Prometheus Internal Alerts
+  # ===========================================================================
+  - name: prometheus_alerts
+    interval: 30s
+    rules:
+
+      # --- Prometheus High Memory ---
+      - alert: PrometheusHighMemory
+        expr: |
+          process_resident_memory_bytes{job="prometheus"} / 1024 / 1024 / 1024 > 3
+        for: 5m
+        labels:
+          severity: warning
+          category: monitoring
+        annotations:
+          summary: "Prometheus using high memory"
+          description: "Prometheus is using {{ $value | humanize }}GB of memory."
+
+      # --- Prometheus Rule Evaluation Slow ---
+      - alert: PrometheusRuleEvaluationSlow
+        expr: |
+          prometheus_rule_evaluation_duration_seconds{quantile="0.99"} > 30
+        for: 5m
+        labels:
+          severity: warning
+          category: monitoring
+        annotations:
+          summary: "Prometheus rule evaluation is slow"
+          description: "99th percentile rule evaluation time is {{ $value }}s."
+
+      # --- Alertmanager Down ---
+      - alert: AlertmanagerDown
+        expr: |
+          absent(alertmanager_build_info)
+        for: 2m
+        labels:
+          severity: critical
+          category: monitoring
+        annotations:
+          summary: "Alertmanager is down"
+          description: "Alertmanager is not reporting metrics. Alerts will not be delivered."

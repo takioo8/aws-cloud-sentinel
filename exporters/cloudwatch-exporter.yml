@@ -1,0 +1,216 @@
+# =============================================================================
+# AWS Cloud Sentinel — CloudWatch Exporter Configuration
+# =============================================================================
+# Deployed to /etc/cloudwatch_exporter/config.yml on the monitoring hub.
+# Scrapes AWS CloudWatch metrics for RDS, EC2, and other services.
+
+region: us-east-1
+
+# How frequently to discover new resources (RDS instances, etc.)
+discovery:
+  exported_tags_on_metrics:
+    EC2:
+      - Name
+      - Environment
+    RDS:
+      - Name
+      - Environment
+
+# =============================================================================
+# RDS Metrics
+# =============================================================================
+metrics:
+  # --- CPU ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: CPUUtilization
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+      - Maximum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Database Connections ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: DatabaseConnections
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Sum
+      - Average
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Free Storage Space ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: FreeStorageSpace
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+      - Minimum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Freeable Memory ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: FreeableMemory
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Read Latency ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: ReadLatency
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+      - Maximum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Write Latency ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: WriteLatency
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+      - Maximum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Read IOPS ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: ReadIOPS
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+      - Sum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Write IOPS ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: WriteIOPS
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+      - Sum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Disk Queue Depth ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: DiskQueueDepth
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+      - Maximum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Network Receive Throughput ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: NetworkReceiveThroughput
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Network Transmit Throughput ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: NetworkTransmitThroughput
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  # --- Burst Balance (for t3 class) ---
+  - aws_namespace: AWS/RDS
+    aws_metric_name: CPUCreditBalance
+    aws_dimensions:
+      - DBInstanceIdentifier
+    aws_statistics:
+      - Average
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+# =============================================================================
+# EC2 Metrics (via CloudWatch)
+# =============================================================================
+  - aws_namespace: AWS/EC2
+    aws_metric_name: CPUUtilization
+    aws_dimensions:
+      - InstanceId
+    aws_statistics:
+      - Average
+    period_seconds: 300
+    range_seconds: 600
+    delay_seconds: 120
+
+  - aws_namespace: AWS/EC2
+    aws_metric_name: StatusCheckFailed
+    aws_dimensions:
+      - InstanceId
+    aws_statistics:
+      - Sum
+    period_seconds: 60
+    range_seconds: 120
+    delay_seconds: 60
+
+  - aws_namespace: AWS/EC2
+    aws_metric_name: NetworkIn
+    aws_dimensions:
+      - InstanceId
+    aws_statistics:
+      - Average
+      - Sum
+    period_seconds: 300
+    range_seconds: 600
+    delay_seconds: 120
+
+  - aws_namespace: AWS/EC2
+    aws_metric_name: NetworkOut
+    aws_dimensions:
+      - InstanceId
+    aws_statistics:
+      - Average
+      - Sum
+    period_seconds: 300
+    range_seconds: 600
+    delay_seconds: 120
+
+  - aws_namespace: AWS/EC2
+    aws_metric_name: CPUCreditBalance
+    aws_dimensions:
+      - InstanceId
+    aws_statistics:
+      - Average
+    period_seconds: 300
+    range_seconds: 600
+    delay_seconds: 120

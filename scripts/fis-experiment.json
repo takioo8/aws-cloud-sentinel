@@ -1,0 +1,30 @@
+{
+  "description": "AWS Cloud Sentinel — CPU Stress Injection Experiment",
+  "actions": {
+    "action-1": {
+      "actionId": "aws:ssm:send-command",
+      "description": "Inject CPU stress on the web server to trigger Prometheus HighCPUUsage alert",
+      "parameters": {
+        "documentArn": "arn:aws:ssm:us-east-1::document/AWS-RunShellScript",
+        "documentParameters": "{\"commands\":[\"stress-ng --cpu 2 --timeout 600s &\"]}",
+        "duration": "PT10M",
+        "targets": {
+          "Instances": ["WEB_SERVER_INSTANCE_ID"]
+        }
+      },
+      "targets": {
+        "Instances": ["WEB_SERVER_INSTANCE_ID"]
+      }
+    }
+  },
+  "stopConditions": [
+    {
+      "source": "none"
+    }
+  ],
+  "roleArn": "arn:aws:iam::ACCOUNT_ID:role/aws-cloud-sentinel-fis-role",
+  "tags": {
+    "Name": "aws-cloud-sentinel-cpu-stress",
+    "Project": "aws-cloud-sentinel"
+  }
+}

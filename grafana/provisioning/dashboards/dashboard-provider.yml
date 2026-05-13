@@ -1,0 +1,19 @@
+# =============================================================================
+# AWS Cloud Sentinel — Grafana Dashboard Provisioning
+# =============================================================================
+# Deployed to /etc/grafana/provisioning/dashboards/dashboard-provider.yml
+
+apiVersion: 1
+
+providers:
+  - name: 'AWS Cloud Sentinel'
+    orgId: 1
+    folder: 'Cloud Sentinel'
+    folderUid: ''
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

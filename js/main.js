@@ -85,18 +85,22 @@
   };
 
   // ==========================================================
-  // 2. SCROLL-BASED SECTION REVEAL
+  // 2. SCROLL-BASED SECTION REVEAL (with staggered children)
   // ==========================================================
 
   /**
    * Uses Intersection Observer to add `.visible` class to sections
-   * when they enter the viewport, triggering CSS fade-in-up animation.
+   * and their `.reveal-item` children, triggering CSS fade-in-up
+   * animations with staggered cascade delays.
    */
   const initScrollReveal = () => {
     if (prefersReducedMotion) {
-      // If reduced motion preferred, make all sections visible immediately
+      // If reduced motion preferred, make all sections & items visible immediately
       document.querySelectorAll('.section').forEach((section) => {
         section.classList.add('visible');
+      });
+      document.querySelectorAll('.reveal-item').forEach((item) => {
+        item.classList.add('revealed');
       });
       return;
     }
@@ -104,12 +108,25 @@
     const sections = document.querySelectorAll('.section');
     if (!sections.length) return;
 
-    const observer = new IntersectionObserver(
+    const sectionObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('visible');
-            observer.unobserve(entry.target); // Only animate once
+
+            // Stagger reveal of child items within this section
+            const items = entry.target.querySelectorAll('.reveal-item');
+            items.forEach((item) => {
+              // Use the CSS custom property --reveal-delay for stagger timing
+              const delay = getComputedStyle(item).getPropertyValue('--reveal-delay').trim();
+              const delayMs = delay ? parseFloat(delay) : 0;
+              setTimeout(() => {
+                item.style.opacity = '1';
+                item.style.transform = 'translateY(0)';
+              }, delayMs);
+            });
+
+            sectionObserver.unobserve(entry.target); // Only animate once
           }
         });
       },
@@ -119,7 +136,7 @@
       }
     );
 
-    sections.forEach((section) => observer.observe(section));
+    sections.forEach((section) => sectionObserver.observe(section));
   };
 
   // ==========================================================
@@ -187,6 +204,12 @@
             responsive: true,
             maintainAspectRatio: true,
             cutout: '65%',
+            animation: {
+              animateRotate: true,
+              animateScale: true,
+              duration: prefersReducedMotion ? 0 : 800,
+              easing: 'easeOutCubic',
+            },
             plugins: {
               legend: {
                 position: 'bottom',
@@ -261,6 +284,15 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: true,
+            animation: {
+              duration: prefersReducedMotion ? 0 : 800,
+              easing: 'easeOutCubic',
+              delay: (context) => {
+                // Progressive bar rendering — each bar animates after the previous
+                const delay = context.dataIndex * 100;
+                return context.mode === 'default' ? delay : 0;
+              },
+            },
             scales: {
               x: {
                 beginAtZero: true,
@@ -371,6 +403,10 @@
           options: {
             responsive: true,
             maintainAspectRatio: true,
+            animation: {
+              duration: prefersReducedMotion ? 0 : 800,
+              easing: 'easeOutCubic',
+            },
             scales: {
               x: {
                 grid: {
@@ -708,6 +744,170 @@
   };
 
   // ==========================================================
+  // 8. LOADING SPINNER / PROGRESS BAR
+  // ==========================================================
+
+  /**
+   * Manages the page loading spinner and progress bar.
+   * Progress bar animates from 0% to 100% during page load,
+   * then both spinner and bar fade out.
+   */
+  const initLoader = () => {
+    const loader = document.querySelector('.page-loader');
+    const bar = document.querySelector('.loader-bar');
+
+    if (!loader && !bar) return;
+
+    // Animate progress bar
+    if (bar) {
+      const stages = [20, 50, 75, 90, 100];
+      let currentStage = 0;
+
+      const advanceBar = () => {
+        if (currentStage < stages.length) {
+          bar.style.width = `${stages[currentStage]}%`;
+          currentStage++;
+          const delay = currentStage < stages.length ? 200 + Math.random() * 300 : 400;
+          setTimeout(advanceBar, delay);
+        } else {
+          // Bar complete — fade out
+          setTimeout(() => {
+            bar.classList.add('loaded');
+          }, 300);
+        }
+      };
+
+      // Start progress animation
+      setTimeout(advanceBar, 100);
+    }
+
+    // Remove spinner when page is fully loaded
+    const hideLoader = () => {
+      if (loader) {
+        loader.classList.add('loaded');
+        // Remove from DOM after transition
+        setTimeout(() => {
+          if (loader.parentNode) loader.parentNode.removeChild(loader);
+        }, 500);
+      }
+      if (bar) {
+        bar.style.width = '100%';
+        setTimeout(() => {
+          bar.classList.add('loaded');
+          setTimeout(() => {
+            if (bar.parentNode) bar.parentNode.removeChild(bar);
+          }, 500);
+        }, 200);
+      }
+    };
+
+    // Hide on window load (all resources loaded)
+    if (document.readyState === 'complete') {
+      hideLoader();
+    } else {
+      window.addEventListener('load', hideLoader);
+    }
+
+    // Fallback: hide after 3 seconds regardless
+    setTimeout(hideLoader, 3000);
+  };
+
+  // ==========================================================
+  // 9. COUNTER ANIMATIONS
+  // ==========================================================
+
+  /**
+   * Animates numeric values from 0 to their final value when
+   * they scroll into view. Uses requestAnimationFrame for smooth
+   * 60fps counting with configurable duration.
+   */
+  const initCounterAnimations = () => {
+    const counters = document.querySelectorAll('[data-count]');
+    if (!counters.length) return;
+
+    if (prefersReducedMotion) {
+      // Skip animation, show final values immediately
+      counters.forEach((el) => {
+        el.setAttribute('data-counted', 'true');
+      });
+      return;
+    }
+
+    const animateCounter = (el) => {
+      if (el.getAttribute('data-counted')) return; // Already counted
+
+      const target = parseInt(el.getAttribute('data-count'), 10);
+      const prefix = el.getAttribute('data-prefix') || '';
+      const suffix = el.getAttribute('data-suffix') || '';
+      const duration = 800; // ms
+      const startTime = performance.now();
+
+      el.setAttribute('data-counted', 'true');
+      el.classList.add('counting');
+
+      /** Update the counter display at each animation frame */
+      const update = (currentTime) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Ease-out cubic for natural deceleration
+        const easedProgress = 1 - Math.pow(1 - progress, 3);
+        const currentValue = Math.round(easedProgress * target);
+
+        // Format number with commas for values > 999
+        const formatted = currentValue >= 1000
+          ? currentValue.toLocaleString()
+          : currentValue;
+
+        // Build the display string preserving the unit span
+        const unitSpan = el.querySelector('.metric-unit, .impact-unit');
+        const unitText = unitSpan ? unitSpan.outerHTML : '';
+
+        if (unitSpan) {
+          el.innerHTML = `${prefix}${formatted}${unitText}`;
+        } else {
+          el.textContent = `${prefix}${formatted}${suffix}`;
+        }
+
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          // Animation complete — restore original HTML with final value
+          el.classList.remove('counting');
+          el.classList.add('counted');
+          // Restore original content from the DOM (it was set in HTML)
+          // The final value is already correct since progress === 1
+        }
+      };
+
+      requestAnimationFrame(update);
+    };
+
+    // Observe counters and trigger animation when visible
+    const counterObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            // Small delay for visual cascade effect
+            const delay = parseFloat(
+              getComputedStyle(entry.target.closest('.reveal-item') || entry.target)
+                .getPropertyValue('--reveal-delay') || '0'
+            );
+            setTimeout(() => animateCounter(entry.target), delay + 200);
+            counterObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        rootMargin: '50px 0px',
+        threshold: 0.5,
+      }
+    );
+
+    counters.forEach((counter) => counterObserver.observe(counter));
+  };
+
+  // ==========================================================
   // INITIALIZATION
   // ==========================================================
 
@@ -717,8 +917,10 @@
    */
   const init = () => {
     try {
+      initLoader();
       initMobileNav();
       initScrollReveal();
+      initCounterAnimations();
       initCharts();
       initCarousel();
       initCopyButton();

@@ -23,6 +23,12 @@
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <!-- Loading Spinner -->
+  <div class="page-loader" aria-hidden="true">
+    <div class="loader-spinner"></div>
+  </div>
+  <!-- Loading Progress Bar -->
+  <div class="loader-bar" aria-hidden="true" style="width: 0%"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- ===== NAVIGATION ===== -->
@@ -78,19 +84,19 @@
         </div>
         <div class="hero-metrics" aria-label="Key metrics">
           <div class="hero-metric">
-            <span class="metric-value"><10<span class="metric-unit">min</span></span>
+            <span class="metric-value" data-count="10" data-prefix="<" data-suffix="min"><10<span class="metric-unit">min</span></span>
             <span class="metric-label">Deploy Time</span>
           </div>
           <div class="hero-metric">
-            <span class="metric-value">~25<span class="metric-unit">resources</span></span>
+            <span class="metric-value" data-count="25" data-prefix="~" data-suffix="resources">~25<span class="metric-unit">resources</span></span>
             <span class="metric-label">Fully Automated</span>
           </div>
           <div class="hero-metric">
-            <span class="metric-value">1,050+<span class="metric-unit">series</span></span>
+            <span class="metric-value" data-count="1050" data-prefix="" data-suffix="series+">1,050+<span class="metric-unit">series</span></span>
             <span class="metric-label">Metrics Tracked</span>
           </div>
           <div class="hero-metric">
-            <span class="metric-value">15<span class="metric-unit">sec</span></span>
+            <span class="metric-value" data-count="15" data-prefix="" data-suffix="sec">15<span class="metric-unit">sec</span></span>
             <span class="metric-label">Scrape Interval</span>
           </div>
         </div>
@@ -118,7 +124,7 @@
           <h2 id="why-heading" class="section-title">Why Cloud Sentinel <span class="text-accent">Matters</span></h2>
         </div>
         <div class="why-grid">
-          <article class="why-card why-card--problem">
+          <article class="why-card why-card--problem reveal-item" style="--reveal-delay: var(--stagger-1)">
             <div class="why-card-icon" aria-hidden="true">
               <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#ef4444" stroke-width="2"/><path d="M20 12v10M20 26v1" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/></svg>
             </div>
@@ -133,7 +139,7 @@
               <li>Manual, error-prone dashboard configuration</li>
             </ul>
           </article>
-          <article class="why-card why-card--solution">
+          <article class="why-card why-card--solution reveal-item" style="--reveal-delay: var(--stagger-2)">
             <div class="why-card-icon" aria-hidden="true">
               <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#22c55e" stroke-width="2"/><path d="M12 20l5 5 11-11" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
@@ -152,20 +158,20 @@
         <div class="why-impact">
           <h3 class="why-impact-title">The Impact</h3>
           <div class="impact-grid">
-            <div class="impact-stat">
-              <span class="impact-number">15<span class="impact-unit">min</span></span>
+            <div class="impact-stat reveal-item" style="--reveal-delay: var(--stagger-1)">
+              <span class="impact-number" data-count="15" data-suffix="min">15<span class="impact-unit">min</span></span>
               <span class="impact-desc">Critical alert response time target</span>
             </div>
-            <div class="impact-stat">
-              <span class="impact-number">30<span class="impact-unit">days</span></span>
+            <div class="impact-stat reveal-item" style="--reveal-delay: var(--stagger-2)">
+              <span class="impact-number" data-count="30" data-suffix="days">30<span class="impact-unit">days</span></span>
               <span class="impact-desc">High-resolution metric retention</span>
             </div>
-            <div class="impact-stat">
-              <span class="impact-number">5<span class="impact-unit">layers</span></span>
+            <div class="impact-stat reveal-item" style="--reveal-delay: var(--stagger-3)">
+              <span class="impact-number" data-count="5" data-suffix="layers">5<span class="impact-unit">layers</span></span>
               <span class="impact-desc">Defense-in-depth security architecture</span>
             </div>
-            <div class="impact-stat">
-              <span class="impact-number">100%<span class="impact-unit">IaC</span></span>
+            <div class="impact-stat reveal-item" style="--reveal-delay: var(--stagger-4)">
+              <span class="impact-number" data-count="100" data-suffix="% IaC">100%<span class="impact-unit">IaC</span></span>
               <span class="impact-desc">Infrastructure as Code — zero manual steps</span>
             </div>
           </div>
@@ -182,25 +188,25 @@
           <p class="section-description">Cloud Sentinel transforms raw infrastructure telemetry into actionable intelligence. Here's what comprehensive monitoring looks like in practice.</p>
         </div>
         <div class="stats-grid">
-          <div class="stat-card stat-card--chart">
+          <div class="stat-card stat-card--chart reveal-item" style="--reveal-delay: var(--stagger-1)">
             <h3 class="stat-card-title">Alert Distribution by Severity</h3>
             <div class="chart-container" role="img" aria-label="Doughnut chart: 35% Critical alerts, 50% Warning alerts, 15% Info alerts">
               <canvas id="chartAlertSeverity"></canvas>
             </div>
           </div>
-          <div class="stat-card stat-card--chart">
+          <div class="stat-card stat-card--chart reveal-item" style="--reveal-delay: var(--stagger-2)">
             <h3 class="stat-card-title">Alert Categories Breakdown</h3>
             <div class="chart-container" role="img" aria-label="Bar chart showing alert distribution across resource, network, availability, database, and monitoring categories">
               <canvas id="chartAlertCategories"></canvas>
             </div>
           </div>
-          <div class="stat-card stat-card--chart">
+          <div class="stat-card stat-card--chart reveal-item" style="--reveal-delay: var(--stagger-3)">
             <h3 class="stat-card-title">Metric Collection Throughput</h3>
             <div class="chart-container" role="img" aria-label="Line chart showing 1,050 time-series collected every 15 seconds with 30-day retention">
               <canvas id="chartMetricThroughput"></canvas>
             </div>
           </div>
-          <div class="stat-card stat-card--numbers">
+          <div class="stat-card stat-card--numbers reveal-item" style="--reveal-delay: var(--stagger-4)">
             <h3 class="stat-card-title">Stack Footprint</h3>
             <dl class="footprint-list">
               <div class="footprint-item">
@@ -241,42 +247,42 @@
           <h2 id="features-heading" class="section-title">Everything You Need to <span class="text-accent">Stay Ahead</span></h2>
         </div>
         <div class="features-grid">
-          <article class="feature-card">
+          <article class="feature-card reveal-item" style="--reveal-delay: var(--stagger-1)">
             <div class="feature-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="2" y="2" width="32" height="32" rx="6" stroke="#3b82f6" stroke-width="2"/><path d="M12 18h12M18 12l6 6-6 6" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <h3 class="feature-title">Intelligent Alerting Pipeline</h3>
             <p class="feature-text">Five alert categories — resource, network, availability, database, and monitoring — each with critical and warning severity tiers. Alertmanager inhibition rules prevent alert storms: a <code>CriticalCPUUsage</code> alert automatically suppresses the <code>HighCPUUsage</code> warning for the same instance.</p>
           </article>
-          <article class="feature-card">
+          <article class="feature-card reveal-item" style="--reveal-delay: var(--stagger-2)">
             <div class="feature-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="16" stroke="#8b5cf6" stroke-width="2"/><path d="M18 8v20M8 18h20" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/></svg>
             </div>
             <h3 class="feature-title">Defense-in-Depth Security</h3>
             <p class="feature-text">Nine distinct security controls spanning network (tiered security groups, VPC Flow Logs, private subnets), identity (least-privilege IAM roles, instance profiles), data (KMS encryption on RDS, S3, and EBS volumes), and threat detection (GuardDuty with 15-minute finding frequency).</p>
           </article>
-          <article class="feature-card">
+          <article class="feature-card reveal-item" style="--reveal-delay: var(--stagger-3)">
             <div class="feature-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="4" y="6" width="28" height="24" rx="3" stroke="#06b6d4" stroke-width="2"/><path d="M4 14h28" stroke="#06b6d4" stroke-width="2"/></svg>
             </div>
             <h3 class="feature-title">6 Purpose-Built Dashboards</h3>
             <p class="feature-text">Pre-configured Grafana dashboards for EC2 host metrics, RDS performance, network throughput, alerting overview, security findings, and a home summary. All provisioned declaratively — no manual dashboard creation, no JSON import wizard.</p>
           </article>
-          <article class="feature-card">
+          <article class="feature-card reveal-item" style="--reveal-delay: var(--stagger-4)">
             <div class="feature-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 28L14 18l6 6 10-14" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="10" r="3" stroke="#f59e0b" stroke-width="2"/></svg>
             </div>
             <h3 class="feature-title">High-Resolution Metrics</h3>
             <p class="feature-text">1,050+ time-series scraped every 15 seconds from Node Exporter and CloudWatch Exporter. 30-day retention with ~360 MB storage footprint. Recording rules pre-compute expensive queries so dashboards load instantly, not after a 10-second wait.</p>
           </article>
-          <article class="feature-card">
+          <article class="feature-card reveal-item" style="--reveal-delay: var(--stagger-5)">
             <div class="feature-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M18 4v6l-4 2-4 8h6l-2 8 10-12h-6l4-8-4-4z" stroke="#10b981" stroke-width="2" stroke-linejoin="round"/></svg>
             </div>
             <h3 class="feature-title">10-Minute Deployment</h3>
             <p class="feature-text">From zero to full observability in under 10 minutes. Terraform provisions the VPC, subnets, EC2 instances, RDS, security groups, IAM roles, GuardDuty detector, SNS topics, and S3 flow log buckets — all from a single <code>terraform apply</code>.</p>
           </article>
-          <article class="feature-card">
+          <article class="feature-card reveal-item" style="--reveal-delay: var(--stagger-6)">
             <div class="feature-icon" aria-hidden="true">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="14" stroke="#ec4899" stroke-width="2"/><path d="M18 10v8l5 5" stroke="#ec4899" stroke-width="2" stroke-linecap="round"/></svg>
             </div>
@@ -301,7 +307,7 @@
             A fintech startup running a customer-facing web application on AWS experiences an unexpected traffic surge after a product launch. Here's how Cloud Sentinel transforms what would be a frantic firefight into a controlled, systematic response.
           </p>
           <div class="usecase-timeline">
-            <div class="usecase-step">
+            <div class="usecase-step reveal-item" style="--reveal-delay: var(--stagger-1)">
               <div class="usecase-step-marker" aria-hidden="true">
                 <span class="step-dot"></span>
                 <span class="step-line"></span>
@@ -312,7 +318,7 @@
                 <p>A product launch drives 4× normal traffic to the web server. Nginx handles the load initially, but CPU utilization climbs past 80% within 90 seconds. Prometheus scrapes Node Exporter metrics every 15 seconds — the spike is captured immediately, not discovered hours later in a CloudWatch dashboard nobody was watching.</p>
               </div>
             </div>
-            <div class="usecase-step">
+            <div class="usecase-step reveal-item" style="--reveal-delay: var(--stagger-2)">
               <div class="usecase-step-marker" aria-hidden="true">
                 <span class="step-dot"></span>
                 <span class="step-line"></span>
@@ -323,7 +329,7 @@
                 <p>CPU exceeds 80% for the configured 2-minute <code>for</code> duration. Prometheus evaluates <a href="prometheus/alert.rules.yml"><code>alert.rules.yml</code></a> and transitions <code>HighCPUUsage</code> from pending to firing. Alertmanager routes it as a warning-level notification via SES email to the on-call engineer. No one needs to be staring at a dashboard.</p>
               </div>
             </div>
-            <div class="usecase-step">
+            <div class="usecase-step reveal-item" style="--reveal-delay: var(--stagger-3)">
               <div class="usecase-step-marker" aria-hidden="true">
                 <span class="step-dot"></span>
                 <span class="step-line"></span>
@@ -334,7 +340,7 @@
                 <p>CPU breaches 95%. <code>CriticalCPUUsage</code> fires and — crucially — Alertmanager's inhibition rule suppresses the earlier <code>HighCPUUsage</code> warning for the same instance. The on-call engineer receives a single, high-signal critical alert, not a confusing flood of redundant notifications.</p>
               </div>
             </div>
-            <div class="usecase-step">
+            <div class="usecase-step reveal-item" style="--reveal-delay: var(--stagger-4)">
               <div class="usecase-step-marker" aria-hidden="true">
                 <span class="step-dot"></span>
                 <span class="step-line"></span>
@@ -345,7 +351,7 @@
                 <p>The on-call engineer SSHs to the web server via the bastion host, runs <code>top -bn1 | head -20</code> and <code>ps aux --sort=-%cpu | head -10</code> as prescribed in the <a href="docs/operational-runbook.md">operational runbook</a>. They identify a misconfigured backend worker pool as the root cause. Meanwhile, the <strong>Alerting Overview</strong> Grafana dashboard shows the full timeline of the incident in real time.</p>
               </div>
             </div>
-            <div class="usecase-step">
+            <div class="usecase-step reveal-item" style="--reveal-delay: var(--stagger-5)">
               <div class="usecase-step-marker" aria-hidden="true">
                 <span class="step-dot"></span>
               </div>
@@ -435,7 +441,7 @@
           <h2 id="roadmap-heading" class="section-title">From Foundation to <span class="text-accent">Scale</span></h2>
         </div>
         <div class="roadmap-timeline">
-          <div class="roadmap-phase roadmap-phase--done">
+          <div class="roadmap-phase roadmap-phase--done reveal-item" style="--reveal-delay: var(--stagger-1)">
             <div class="roadmap-marker" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12l3 3 7-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
@@ -452,7 +458,7 @@
               </ul>
             </div>
           </div>
-          <div class="roadmap-phase roadmap-phase--done">
+          <div class="roadmap-phase roadmap-phase--done reveal-item" style="--reveal-delay: var(--stagger-2)">
             <div class="roadmap-marker" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12l3 3 7-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
@@ -469,7 +475,7 @@
               </ul>
             </div>
           </div>
-          <div class="roadmap-phase roadmap-phase--done">
+          <div class="roadmap-phase roadmap-phase--done reveal-item" style="--reveal-delay: var(--stagger-3)">
             <div class="roadmap-marker" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#22c55e"/><path d="M7 12l3 3 7-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
@@ -486,7 +492,7 @@
               </ul>
             </div>
           </div>
-          <div class="roadmap-phase roadmap-phase--future">
+          <div class="roadmap-phase roadmap-phase--future reveal-item" style="--reveal-delay: var(--stagger-4)">
             <div class="roadmap-marker" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#3b82f6" stroke-width="2" fill="none"/><path d="M12 7v5l3 3" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/></svg>
             </div>
@@ -502,7 +508,7 @@
               </ul>
             </div>
           </div>
-          <div class="roadmap-phase roadmap-phase--future">
+          <div class="roadmap-phase roadmap-phase--future reveal-item" style="--reveal-delay: var(--stagger-5)">
             <div class="roadmap-marker" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#3b82f6" stroke-width="2" fill="none"/><path d="M12 7v5l3 3" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/></svg>
             </div>

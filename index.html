@@ -1,4 +1,1034 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <title>AWS Cloud Sentinel — Complete Site</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Roboto+Mono:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+    
+    <style>
+        /* Combined Global Styles */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0a1929;
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+            /* overflow: hidden removed to allow vertical scrolling between sections */
+        }
+        p, h1, h2, h3, h4, ul, li {
+            margin: 0;
+            padding: 0;
+        }
+        
+        /* Shared Container Styles */
+        .slide-container {
+            position: relative;
+            width: 1440px;
+            height: 3600px;
+            overflow: hidden;
+            background-color: #0a1929;
+            margin: 0 auto; /* Centers the 1440px container on larger screens */
+        }
+
+        /* Glass & Highlight Effects */
+        .glass-panel {
+            background-color: rgba(10, 25, 41, 0.7);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+        .highlight-cyan { color: #00d4ff; }
+        .highlight-orange { color: #FF9900; }
+        
+        /* Buttons */
+        .btn-cyan {
+            background-color: #00d4ff;
+            color: #0a1929;
+            padding: 16px 32px;
+            border-radius: 6px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+        }
+        .btn-outline {
+            background-color: transparent;
+            color: #00d4ff;
+            border: 1px solid #00d4ff;
+            padding: 16px 32px;
+            border-radius: 6px;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+        }
+
+        /* Architecture Elements */
+        .arch-box {
+            border: 2px dashed rgba(0, 212, 255, 0.4);
+            border-radius: 8px;
+            background-color: rgba(0, 212, 255, 0.02);
+        }
+        .arch-box-solid {
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            background-color: rgba(10, 25, 41, 0.9);
+        }
+        .arch-node {
+            background-color: #132f4c;
+            border: 1px solid #00d4ff;
+            border-radius: 6px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Terminal Styles */
+        .terminal-code { font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.8; }
+        .terminal-cmd { color: #fff; }
+        .terminal-arg { color: #00d4ff; }
+        .terminal-string { color: #FF9900; }
+        .terminal-comment { color: #a6b8c7; }
+
+        /* Badges & Tables */
+        .badge-crit { background: rgba(255, 68, 68, 0.1); color: #ff4444; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 800; border: 1px solid rgba(255, 68, 68, 0.3); white-space: nowrap; }
+        .badge-warn { background: rgba(255, 153, 0, 0.1); color: #FF9900; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 800; border: 1px solid rgba(255, 153, 0, 0.3); white-space: nowrap; }
+        .tree-line { border-left: 1px solid rgba(0, 212, 255, 0.3); margin-left: 8px; padding-left: 16px; }
+        .table-row { border-bottom: 1px solid rgba(0, 212, 255, 0.1); }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container">
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 0; left: 0; width: 1440px; height: 3600px; z-index: 1;">
+            <svg height="3600" width="1440" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern height="40" id="gridPattern1" patternunits="userSpaceOnUse" width="40">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(0, 212, 255, 0.05)" stroke-width="1"></path>
+                    </pattern>
+                </defs>
+                <rect fill="url(#gridPattern1)" height="3600" width="1440"></rect>
+            </svg>
+        </div>
+        
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 0; left: 0; width: 1440px; height: 80px; z-index: 5; border-radius: 0; border-top: none; border-left: none; border-right: none;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 20px; left: 40px; width: 1360px; height: 40px; z-index: 10; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 40px;">
+                <p style="font-size: 20px; font-weight: 800; color: #00d4ff; letter-spacing: 1px;"><i class="fa-solid fa-shield-halved" style="color: #FF9900; margin-right: 10px;"></i>CLOUD SENTINEL</p>
+                <p style="font-size: 14px; font-weight: 600; color: #a6b8c7;">
+                    <span style="margin-right: 24px;">Hero</span>
+                    <span style="margin-right: 24px;">Problem/Solution</span>
+                    <span>Architecture</span>
+                </p>
+            </div>
+            <div>
+                <p><a class="btn-outline" href="#" style="padding: 8px 16px; font-size: 14px;"><i class="fa-brands fa-github" style="margin-right: 8px;"></i>View on GitHub</a></p>
+            </div>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 240px; left: 220px; width: 1000px; height: 184px; z-index: 10; text-align: center;">
+            <p style="font-size: 72px; font-weight: 800; color: #ffffff; line-height: 1.1; letter-spacing: -2px;">AWS Cloud <span class="highlight-cyan">Sentinel</span></p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 380px; left: 320px; width: 800px; height: 100px; z-index: 10; text-align: center;">
+            <p style="font-size: 22px; font-weight: 400; color: #a6b8c7; line-height: 1.5;">Proactive Network Monitoring and Security Visualization for SME Cloud Environments. Eliminate blind spots without vendor lock-in.</p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 520px; left: 520px; width: 400px; height: 60px; z-index: 10; text-align: center; display: flex; justify-content: center; gap: 20px;">
+            <p><a class="btn-cyan" href="#" style="padding: 12px 24px; font-size: 14px;">Quick Deploy</a></p>
+            <p><a class="btn-outline" href="#" style="padding: 12px 24px; font-size: 14px;"><i class="fa-brands fa-github" style="margin-right: 8px;"></i>GitHub Repo</a></p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 700px; left: 120px; width: 1200px; height: 140px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 720px; left: 140px; width: 1160px; height: 100px; z-index: 10; display: flex; justify-content: space-around; align-items: center; text-align: center;">
+            <div>
+                <p style="font-size: 36px; font-weight: 800; color: #00d4ff;">100%</p>
+                <p style="font-size: 14px; font-weight: 600; color: #a6b8c7; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;">Open Source</p>
+            </div>
+            <div>
+                <p style="font-size: 36px; font-weight: 800; color: #FF9900;">~25</p>
+                <p style="font-size: 14px; font-weight: 600; color: #a6b8c7; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;">AWS Resources</p>
+            </div>
+            <div>
+                <p style="font-size: 36px; font-weight: 800; color: #00d4ff;">8-12m</p>
+                <p style="font-size: 14px; font-weight: 600; color: #a6b8c7; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;">Deploy Time</p>
+            </div>
+            <div>
+                <p style="font-size: 36px; font-weight: 800; color: #FF9900;">6</p>
+                <p style="font-size: 14px; font-weight: 600; color: #a6b8c7; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;">Dashboards</p>
+            </div>
+            <div>
+                <p style="font-size: 36px; font-weight: 800; color: #00d4ff;">20</p>
+                <p style="font-size: 14px; font-weight: 600; color: #a6b8c7; margin-top: 8px; text-transform: uppercase; letter-spacing: 1px;">Alert Rules</p>
+            </div>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1000px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 36px; font-weight: 800; color: #ffffff;">The Observability Gap</p>
+        </div>
+        
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 1120px; left: 170px; width: 520px; height: 420px; z-index: 5; border-top: 4px solid #ff4444;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1160px; left: 210px; width: 440px; height: 340px; z-index: 10;">
+            <p style="font-size: 24px; font-weight: 600; color: #ff4444; margin-bottom: 24px;"><i class="fa-solid fa-triangle-exclamation" style="margin-right: 12px;"></i>Proprietary Tools</p>
+            <p style="font-size: 16px; color: #a6b8c7; line-height: 1.6; margin-bottom: 20px;">SMEs often lack clear visibility into their cloud health due to the barriers imposed by legacy and proprietary monitoring solutions.</p>
+            <ul style="list-style-type: none; padding-left: 0;">
+                <li style="margin-bottom: 16px; font-size: 16px; display: flex; align-items: flex-start;"><i class="fa-solid fa-xmark" style="color: #ff4444; margin-right: 12px; margin-top: 4px;"></i> <span><strong style="color: #fff;">Prohibitively Expensive:</strong> High licensing and ingestion costs scale poorly with infrastructure.</span></li>
+                <li style="margin-bottom: 16px; font-size: 16px; display: flex; align-items: flex-start;"><i class="fa-solid fa-xmark" style="color: #ff4444; margin-right: 12px; margin-top: 4px;"></i> <span><strong style="color: #fff;">Vendor Lock-in:</strong> Proprietary agents and closed ecosystems trap your data.</span></li>
+                <li style="margin-bottom: 16px; font-size: 16px; display: flex; align-items: flex-start;"><i class="fa-solid fa-xmark" style="color: #ff4444; margin-right: 12px; margin-top: 4px;"></i> <span><strong style="color: #fff;">Operationally Complex:</strong> Requires specialized training to manage opaque systems.</span></li>
+            </ul>
+        </div>
+        
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 1120px; left: 750px; width: 520px; height: 420px; z-index: 5; border-top: 4px solid #00d4ff;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1160px; left: 790px; width: 440px; height: 340px; z-index: 10;">
+            <p style="font-size: 24px; font-weight: 600; color: #00d4ff; margin-bottom: 24px;"><i class="fa-solid fa-shield-check" style="margin-right: 12px;"></i>AWS Cloud Sentinel</p>
+            <p style="font-size: 16px; color: #a6b8c7; line-height: 1.6; margin-bottom: 20px;">A 100% open-source observability stack engineered for scale, cost-efficiency, and deep security integration.</p>
+            <ul style="list-style-type: none; padding-left: 0;">
+                <li style="margin-bottom: 16px; font-size: 16px; display: flex; align-items: flex-start;"><i class="fa-solid fa-check" style="color: #00d4ff; margin-right: 12px; margin-top: 4px;"></i> <span><strong style="color: #fff;">Cost-Effective Open Source:</strong> Built entirely on Prometheus, Grafana, and standard exporters.</span></li>
+                <li style="margin-bottom: 16px; font-size: 16px; display: flex; align-items: flex-start;"><i class="fa-solid fa-check" style="color: #00d4ff; margin-right: 12px; margin-top: 4px;"></i> <span><strong style="color: #fff;">Reproducible via IaC:</strong> Automated provisioning via Terraform and configuration via Ansible.</span></li>
+                <li style="margin-bottom: 16px; font-size: 16px; display: flex; align-items: flex-start;"><i class="fa-solid fa-check" style="color: #00d4ff; margin-right: 12px; margin-top: 4px;"></i> <span><strong style="color: #fff;">Deep Security Integration:</strong> Enforced by GuardDuty, KMS, VPC Flow Logs, and Tiered SGs.</span></li>
+            </ul>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1700px; left: 420px; width: 600px; height: 86px; z-index: 10; text-align: center;">
+            <p style="font-size: 36px; font-weight: 800; color: #ffffff;">Architecture at a Glance</p>
+            <p style="font-size: 16px; color: #a6b8c7; margin-top: 12px;">Hub-and-spoke VPC topology in us-east-1</p>
+        </div>
+        
+        <div class="arch-box" data-object="true" data-object-type="shape" style="position: absolute; top: 1840px; left: 100px; width: 1240px; height: 1620px; z-index: 2;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1860px; left: 130px; width: 300px; height: 30px; z-index: 10;">
+            <p style="font-size: 18px; font-weight: 800; color: #FF9900;"><i class="fa-brands fa-aws" style="margin-right: 10px;"></i>AWS Cloud (us-east-1)</p>
+        </div>
+        
+        <div class="arch-box" data-object="true" data-object-type="shape" style="position: absolute; top: 1920px; left: 140px; width: 1160px; height: 950px; z-index: 3; border-color: #00d4ff;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1940px; left: 170px; width: 300px; height: 30px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #00d4ff;"><i class="fa-solid fa-network-wired" style="margin-right: 10px;"></i>VPC 10.0.0.0/16</p>
+        </div>
+        
+        <div class="arch-box-solid" data-object="true" data-object-type="shape" style="position: absolute; top: 2000px; left: 180px; width: 1080px; height: 400px; z-index: 4;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2020px; left: 210px; width: 400px; height: 30px; z-index: 10;">
+            <p style="font-size: 14px; font-weight: 600; color: #a6b8c7;"><i class="fa-solid fa-globe" style="margin-right: 8px;"></i>Public Subnet 10.0.1.0/24</p>
+        </div>
+        
+        <div class="arch-node" data-object="true" data-object-type="shape" style="position: absolute; top: 2080px; left: 220px; width: 160px; height: 80px; z-index: 10;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2095px; left: 220px; width: 160px; height: 60px; z-index: 11; text-align: center;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;"><i class="fa-solid fa-cloud" style="margin-bottom: 6px; font-size: 16px; display: block; color: #00d4ff;"></i>Internet Gateway</p>
+        </div>
+        <div class="arch-node" data-object="true" data-object-type="shape" style="position: absolute; top: 2200px; left: 220px; width: 160px; height: 80px; z-index: 10;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2215px; left: 220px; width: 160px; height: 60px; z-index: 11; text-align: center;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;"><i class="fa-solid fa-route" style="margin-bottom: 6px; font-size: 16px; display: block; color: #FF9900;"></i>NAT Gateway</p>
+            <p style="font-size: 10px; color: #a6b8c7;">Elastic IP</p>
+        </div>
+        
+        <div class="arch-node" data-object="true" data-object-type="shape" style="position: absolute; top: 2080px; left: 450px; width: 180px; height: 200px; z-index: 10; border-color: #a6b8c7;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2110px; left: 460px; width: 160px; height: 160px; z-index: 11; text-align: center;">
+            <i class="fa-solid fa-server" style="font-size: 24px; color: #a6b8c7; margin-bottom: 12px;"></i>
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Bastion Host</p>
+            <p style="font-size: 12px; color: #00d4ff; margin-bottom: 12px;">t3.micro</p>
+            <div style="background: #050b14; padding: 6px; border-radius: 4px;">
+                <p style="font-size: 11px; color: #a6b8c7;">SSH jump box</p>
+            </div>
+        </div>
+        
+        <div class="arch-node" data-object="true" data-object-type="shape" style="position: absolute; top: 2080px; left: 700px; width: 500px; height: 280px; z-index: 10; border-color: #00d4ff;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2100px; left: 720px; width: 460px; height: 240px; z-index: 11;">
+            <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                <i class="fa-solid fa-display" style="font-size: 24px; color: #00d4ff; margin-right: 12px;"></i>
+                <div>
+                    <p style="font-size: 16px; font-weight: 800; color: #fff;">Monitoring Hub</p>
+                    <p style="font-size: 12px; color: #00d4ff;">t3.medium</p>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; border-left: 3px solid #ff4444;">
+                    <p style="font-size: 12px; font-weight: 800; color: #fff; margin-bottom: 4px;">Prometheus <span style="color:#a6b8c7; font-weight:normal;">:9090</span></p>
+                    <p style="font-size: 10px; color: #a6b8c7;">Scrapes metrics every 15s</p>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; border-left: 3px solid #FF9900;">
+                    <p style="font-size: 12px; font-weight: 800; color: #fff; margin-bottom: 4px;">Grafana <span style="color:#a6b8c7; font-weight:normal;">:3000</span></p>
+                    <p style="font-size: 10px; color: #a6b8c7;">6 interactive dashboards</p>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; border-left: 3px solid #00d4ff;">
+                    <p style="font-size: 12px; font-weight: 800; color: #fff; margin-bottom: 4px;">Alertmanager <span style="color:#a6b8c7; font-weight:normal;">:9093</span></p>
+                    <p style="font-size: 10px; color: #a6b8c7;">Routes alerts to SES/SNS</p>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; border-left: 3px solid #a6b8c7;">
+                    <p style="font-size: 12px; font-weight: 800; color: #fff; margin-bottom: 4px;">CW Exporter <span style="color:#a6b8c7; font-weight:normal;">:9106</span></p>
+                    <p style="font-size: 10px; color: #a6b8c7;">AWS service metrics</p>
+                </div>
+            </div>
+            <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; border-left: 3px solid #a6b8c7; margin-top: 12px; text-align: center;">
+                <p style="font-size: 12px; font-weight: 800; color: #fff;">Node Exporter <span style="color:#a6b8c7; font-weight:normal;">:9100</span></p>
+            </div>
+        </div>
+        
+        <div class="arch-box-solid" data-object="true" data-object-type="shape" style="position: absolute; top: 2440px; left: 180px; width: 1080px; height: 380px; z-index: 4;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2460px; left: 210px; width: 400px; height: 30px; z-index: 10;">
+            <p style="font-size: 14px; font-weight: 600; color: #a6b8c7;"><i class="fa-solid fa-lock" style="margin-right: 8px;"></i>Private Subnet 10.0.2.0/24</p>
+        </div>
+        
+        <div class="arch-node" data-object="true" data-object-type="shape" style="position: absolute; top: 2520px; left: 300px; width: 340px; height: 260px; z-index: 10; border-color: #00d4ff;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2540px; left: 320px; width: 300px; height: 220px; z-index: 11;">
+            <div style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+                <i class="fa-solid fa-server" style="font-size: 24px; color: #00d4ff; margin-right: 12px;"></i>
+                <div style="text-align: left;">
+                    <p style="font-size: 16px; font-weight: 800; color: #fff;">Web Server</p>
+                    <p style="font-size: 12px; color: #00d4ff;">t3.micro</p>
+                </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span style="font-size: 12px; font-weight: 600; color: #fff;">Nginx</span>
+                    <span style="font-size: 12px; color: #00d4ff;">:80</span>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span style="font-size: 12px; font-weight: 600; color: #fff;">Node Exporter</span>
+                    <span style="font-size: 12px; color: #00d4ff;">:9100</span>
+                </div>
+                <div style="background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; display: flex; justify-content: space-between;">
+                    <span style="font-size: 12px; font-weight: 600; color: #fff;">iPerf3</span>
+                    <span style="font-size: 12px; color: #00d4ff;">:5201</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="arch-node" data-object="true" data-object-type="shape" style="position: absolute; top: 2520px; left: 700px; width: 340px; height: 260px; z-index: 10; border-color: #FF9900;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2560px; left: 720px; width: 300px; height: 200px; z-index: 11; text-align: center;">
+            <i class="fa-solid fa-database" style="font-size: 32px; color: #FF9900; margin-bottom: 16px;"></i>
+            <p style="font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 8px;">RDS MySQL 8.0</p>
+            <p style="font-size: 14px; color: #FF9900; margin-bottom: 16px;">db.t3.micro</p>
+            <p style="font-size: 12px; color: #a6b8c7; background: rgba(0,0,0,0.4); padding: 8px; border-radius: 4px; display: inline-block;">KMS-Encrypted • Single-AZ</p>
+        </div>
+        
+        <div class="arch-box-solid" data-object="true" data-object-type="shape" style="position: absolute; top: 3100px; left: 140px; width: 550px; height: 260px; z-index: 3; background-color: rgba(255, 68, 68, 0.05); border-color: rgba(255, 68, 68, 0.3);"></div>
+        <div class="arch-box-solid" data-object="true" data-object-type="shape" style="position: absolute; top: 3100px; left: 730px; width: 570px; height: 260px; z-index: 3; background-color: rgba(0, 212, 255, 0.05); border-color: rgba(0, 212, 255, 0.3);"></div>
+        
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 3120px; left: 160px; width: 510px; height: 220px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #ff4444; margin-bottom: 16px;"><i class="fa-solid fa-shield-halved" style="margin-right: 10px;"></i>Security Layer</p>
+            <ul style="list-style-type: none; padding-left: 0;">
+                <li style="margin-bottom: 12px; font-size: 14px; display: flex; align-items: flex-start;"><i class="fa-solid fa-check" style="color: #ff4444; margin-right: 10px; margin-top: 2px;"></i> <span><strong style="color: #fff;">AWS GuardDuty:</strong> Threat detection (15-min finding freq)</span></li>
+                <li style="margin-bottom: 12px; font-size: 14px; display: flex; align-items: flex-start;"><i class="fa-solid fa-check" style="color: #ff4444; margin-right: 10px; margin-top: 2px;"></i> <span><strong style="color: #fff;">VPC Flow Logs:</strong> S3 bucket (KMS-encrypted, 30-day ret)</span></li>
+                <li style="margin-bottom: 12px; font-size: 14px; display: flex; align-items: flex-start;"><i class="fa-solid fa-check" style="color: #ff4444; margin-right: 10px; margin-top: 2px;"></i> <span><strong style="color: #fff;">IAM Roles:</strong> Least-privilege, separate profiles per instance</span></li>
+                <li style="margin-bottom: 12px; font-size: 14px; display: flex; align-items: flex-start;"><i class="fa-solid fa-check" style="color: #ff4444; margin-right: 10px; margin-top: 2px;"></i> <span><strong style="color: #fff;">Security Groups:</strong> 4 tiered SGs (bastion, monitoring, web, RDS)</span></li>
+            </ul>
+        </div>
+        
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 3120px; left: 750px; width: 530px; height: 220px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #00d4ff; margin-bottom: 16px;"><i class="fa-solid fa-bell" style="margin-right: 10px;"></i>Alerting Pipeline</p>
+            <div style="display: flex; gap: 20px;">
+                <div style="background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; flex: 1; border: 1px solid rgba(0, 212, 255, 0.2);">
+                    <i class="fa-solid fa-envelope" style="font-size: 24px; color: #00d4ff; margin-bottom: 12px;"></i>
+                    <p style="font-size: 14px; font-weight: 800; color: #fff;">AWS SES</p>
+                    <p style="font-size: 12px; color: #a6b8c7; margin-top: 4px;">Email Notifications (Critical &amp; Warning)</p>
+                </div>
+                <div style="background: rgba(0,0,0,0.4); padding: 20px; border-radius: 8px; flex: 1; border: 1px solid rgba(0, 212, 255, 0.2);">
+                    <i class="fa-solid fa-comment-sms" style="font-size: 24px; color: #00d4ff; margin-bottom: 12px;"></i>
+                    <p style="font-size: 14px; font-weight: 800; color: #fff;">AWS SNS</p>
+                    <p style="font-size: 12px; color: #a6b8c7; margin-top: 4px;">SMS / Chat Integration (Critical only)</p>
+                </div>
+            </div>
+        </div>
+        
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 1840px; left: 100px; width: 1240px; height: 1620px; z-index: 5; pointer-events: none;">
+            <svg height="1620" width="1240" xmlns="http://www.w3.org/2000/svg">
+                <line stroke="#00d4ff" stroke-dasharray="4" stroke-width="2" x1="850" x2="370" y1="520" y2="680"></line>
+                <circle cx="370" cy="680" fill="#00d4ff" r="4"></circle>
+                <line stroke="#00d4ff" stroke-dasharray="4" stroke-width="2" x1="850" x2="770" y1="520" y2="680"></line>
+                <circle cx="770" cy="680" fill="#00d4ff" r="4"></circle>
+                <line stroke="#a6b8c7" stroke-dasharray="4" stroke-width="2" x1="430" x2="600" y1="340" y2="340"></line>
+                <line stroke="#00d4ff" stroke-dasharray="4" stroke-width="2" x1="850" x2="850" y1="520" y2="1260"></line>
+                <polygon fill="#00d4ff" points="845,1250 855,1250 850,1260"></polygon>
+            </svg>
+        </div>
+    </div>
+
+
+    <div class="slide-container">
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 0; left: 0; width: 1440px; height: 3600px; z-index: 1;">
+            <svg height="3600" width="1440" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="url(#gridPattern1)" height="3600" width="1440"></rect>
+            </svg>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 150px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;">Core Objectives</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 250px; left: 90px; width: 282px; height: 175px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 270px; left: 110px; width: 32px; height: 32px; z-index: 10; font-size: 32px; color: #00d4ff;">
+            <i class="fa-solid fa-network-wired"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 320px; left: 110px; width: 242px; height: 85px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px;">Network Topology Design</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Provision a representative virtual enterprise network via Terraform.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 250px; left: 400px; width: 282px; height: 175px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 270px; left: 420px; width: 32px; height: 32px; z-index: 10; font-size: 32px; color: #FF9900;">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 320px; left: 420px; width: 242px; height: 95px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px;">Metric Collection</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Deploy Prometheus to aggregate data from instances &amp; AWS-native services.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 250px; left: 710px; width: 282px; height: 175px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 270px; left: 730px; width: 32px; height: 32px; z-index: 10; font-size: 32px; color: #00d4ff;">
+            <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 320px; left: 730px; width: 242px; height: 85px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px;">Dynamic Visualization</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Develop 6 Grafana dashboards for real-time monitoring of KPIs.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 250px; left: 1020px; width: 282px; height: 175px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 270px; left: 1040px; width: 32px; height: 32px; z-index: 10; font-size: 32px; color: #FF9900;">
+            <i class="fa-solid fa-bell"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 320px; left: 1040px; width: 242px; height: 85px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px;">Automated Alerting</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Implement Alertmanager to route critical notifications via SES &amp; SNS.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 445px; left: 245px; width: 282px; height: 175px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 465px; left: 265px; width: 32px; height: 32px; z-index: 10; font-size: 32px; color: #00d4ff;">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 515px; left: 265px; width: 242px; height: 85px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px;">Security Integration</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Enforce robust security using IAM, SGs, VPC Flow Logs, &amp; GuardDuty.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 445px; left: 555px; width: 282px; height: 175px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 465px; left: 575px; width: 32px; height: 32px; z-index: 10; font-size: 32px; color: #FF9900;">
+            <i class="fa-solid fa-vial"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 515px; left: 575px; width: 242px; height: 85px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px;">System Validation</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Use iPerf3 and AWS FIS to test anomaly detection under stress.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 445px; left: 865px; width: 282px; height: 175px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 465px; left: 885px; width: 32px; height: 32px; z-index: 10; font-size: 32px; color: #00d4ff;">
+            <i class="fa-solid fa-server"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 515px; left: 885px; width: 242px; height: 95px; z-index: 10;">
+            <p style="font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 8px;">Scalability Analysis</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Analyze stack's performance efficiency under varying cloud workloads.</p>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 720px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;">Technology Stack</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 170px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 185px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-cube"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 832px; left: 220px; width: 70px; height: 36px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">Terraform</p>
+            <p style="font-size: 10px; color: #a6b8c7;">v1.5.0+</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 310px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 325px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #FF9900;">
+            <i class="fa-brands fa-aws"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 832px; left: 360px; width: 70px; height: 36px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">AWS CLI</p>
+            <p style="font-size: 10px; color: #a6b8c7;">v2.0+</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 450px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 465px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-robot"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 832px; left: 500px; width: 70px; height: 36px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">Ansible</p>
+            <p style="font-size: 10px; color: #a6b8c7;">v2.14+</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 590px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 605px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #ff4444;">
+            <i class="fa-brands fa-git-alt"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 832px; left: 640px; width: 70px; height: 36px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">Git</p>
+            <p style="font-size: 10px; color: #a6b8c7;">v2.30+</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 730px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 745px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-code"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 832px; left: 780px; width: 70px; height: 36px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">jq</p>
+            <p style="font-size: 10px; color: #a6b8c7;">v1.6+</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 870px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 885px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #FF9900;">
+            <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 840px; left: 920px; width: 75px; height: 20px; z-index: 10;">
+            <p style="font-size: 11px; font-weight: 800; color: #fff;">Prometheus</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 1010px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 1025px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 840px; left: 1060px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">Grafana</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 820px; left: 1150px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 838px; left: 1165px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #FF9900;">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 840px; left: 1200px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 11px; font-weight: 800; color: #fff;">GuardDuty</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 240px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 918px; left: 255px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-database"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 290px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">MySQL</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 380px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 918px; left: 395px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-server"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 430px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">Nginx</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 520px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 918px; left: 535px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #FF9900;">
+            <i class="fa-solid fa-envelope"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 570px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">AWS SES</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 660px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 918px; left: 675px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-comment-sms"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 710px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">AWS SNS</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 800px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 918px; left: 815px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #FF9900;">
+            <i class="fa-solid fa-key"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 850px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">AWS KMS</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 940px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 918px; left: 955px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-cloud"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 990px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 10px; font-weight: 800; color: #fff;">CloudWatch</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 1080px; width: 125px; height: 60px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="icon" style="position: absolute; top: 918px; left: 1095px; width: 24px; height: 24px; z-index: 10; font-size: 24px; color: #00d4ff;">
+            <i class="fa-solid fa-network-wired"></i>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 1130px; width: 70px; height: 20px; z-index: 10;">
+            <p style="font-size: 12px; font-weight: 800; color: #fff;">iPerf3</p>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1120px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;">Deployment Workflow</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" id="tab-bg-0" onclick="showTab(0)" style="position: absolute; top: 1230px; left: 160px; width: 160px; height: 70px; z-index: 5; background-color: rgba(10, 25, 41, 0.7); border-radius: 8px 8px 0 0; border-bottom: 2px solid rgba(0, 212, 255, 0.2); cursor: pointer;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1245px; left: 160px; width: 160px; height: 40px; z-index: 10; text-align: center; pointer-events: none;">
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Step 0</p>
+            <p style="font-size: 11px; color: #a6b8c7; margin-top: 2px;">Verify Prereqs</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" id="tab-bg-1" onclick="showTab(1)" style="position: absolute; top: 1230px; left: 320px; width: 160px; height: 70px; z-index: 5; background-color: rgba(10, 25, 41, 0.7); border-radius: 8px 8px 0 0; border-bottom: 2px solid rgba(0, 212, 255, 0.2); cursor: pointer;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1245px; left: 320px; width: 160px; height: 40px; z-index: 10; text-align: center; pointer-events: none;">
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Step 1</p>
+            <p style="font-size: 11px; color: #a6b8c7; margin-top: 2px;">Clone &amp; Config</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" id="tab-bg-2" onclick="showTab(2)" style="position: absolute; top: 1230px; left: 480px; width: 160px; height: 70px; z-index: 5; background-color: rgba(0, 212, 255, 0.2); border-radius: 8px 8px 0 0; border-bottom: 2px solid #00d4ff; cursor: pointer;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1245px; left: 480px; width: 160px; height: 40px; z-index: 10; text-align: center; pointer-events: none;">
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Step 2</p>
+            <p style="font-size: 11px; color: #a6b8c7; margin-top: 2px;">Provision</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" id="tab-bg-3" onclick="showTab(3)" style="position: absolute; top: 1230px; left: 640px; width: 160px; height: 70px; z-index: 5; background-color: rgba(10, 25, 41, 0.7); border-radius: 8px 8px 0 0; border-bottom: 2px solid rgba(0, 212, 255, 0.2); cursor: pointer;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1245px; left: 640px; width: 160px; height: 40px; z-index: 10; text-align: center; pointer-events: none;">
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Step 3</p>
+            <p style="font-size: 11px; color: #a6b8c7; margin-top: 2px;">Ansible Config</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" id="tab-bg-4" onclick="showTab(4)" style="position: absolute; top: 1230px; left: 800px; width: 160px; height: 70px; z-index: 5; background-color: rgba(10, 25, 41, 0.7); border-radius: 8px 8px 0 0; border-bottom: 2px solid rgba(0, 212, 255, 0.2); cursor: pointer;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1245px; left: 800px; width: 160px; height: 40px; z-index: 10; text-align: center; pointer-events: none;">
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Step 4</p>
+            <p style="font-size: 11px; color: #a6b8c7; margin-top: 2px;">Verify</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" id="tab-bg-5" onclick="showTab(5)" style="position: absolute; top: 1230px; left: 960px; width: 160px; height: 70px; z-index: 5; background-color: rgba(10, 25, 41, 0.7); border-radius: 8px 8px 0 0; border-bottom: 2px solid rgba(0, 212, 255, 0.2); cursor: pointer;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1245px; left: 960px; width: 160px; height: 40px; z-index: 10; text-align: center; pointer-events: none;">
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Step 5</p>
+            <p style="font-size: 11px; color: #a6b8c7; margin-top: 2px;">Validation</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" id="tab-bg-6" onclick="showTab(6)" style="position: absolute; top: 1230px; left: 1120px; width: 160px; height: 70px; z-index: 5; background-color: rgba(10, 25, 41, 0.7); border-radius: 8px 8px 0 0; border-bottom: 2px solid rgba(0, 212, 255, 0.2); cursor: pointer;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1245px; left: 1120px; width: 160px; height: 40px; z-index: 10; text-align: center; pointer-events: none;">
+            <p style="font-size: 14px; font-weight: 800; color: #fff;">Step 6</p>
+            <p style="font-size: 11px; color: #a6b8c7; margin-top: 2px;">Cleanup</p>
+        </div>
+
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 1300px; left: 160px; width: 1120px; height: 500px; z-index: 4; background-color: #050b14; border: 1px solid rgba(0, 212, 255, 0.2); border-radius: 0 0 12px 12px;"></div>
+        
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 1300px; left: 160px; width: 1120px; height: 50px; z-index: 5; background-color: #0a1929; border-bottom: 1px solid rgba(0, 212, 255, 0.2);"></div>
+        
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1315px; left: 180px; width: 900px; height: 25px; z-index: 10;">
+            <p style="font-size: 14px; font-family: 'JetBrains Mono', monospace; color: #a6b8c7;">
+                <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#ff4444; margin-right:8px;"></span>
+                <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#FF9900; margin-right:8px;"></span>
+                <span style="display:inline-block; width:12px; height:12px; border-radius:50%; background:#00d4ff; margin-right:16px;"></span>
+                ~/aws-cloud-sentinel — bash
+            </p>
+        </div>
+        
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1312px; left: 1180px; width: 90px; height: 32px; z-index: 10;">
+            <button id="copy-btn" onclick="copyCode()" style="background:transparent; border:1px solid #00d4ff; color:#00d4ff; border-radius:4px; padding:6px 12px; cursor:pointer; font-family:'Inter', sans-serif; font-size:12px; font-weight:600; width:90px;">
+                <i class="fa-regular fa-copy"></i> Copy
+            </button>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1380px; left: 190px; width: 1060px; height: 380px; z-index: 10;">
+            <div class="terminal-code" id="code-0" style="display:none;">
+                <p class="terminal-comment"># Check all prerequisite versions in a single command</p>
+                <p><span class="terminal-cmd">echo</span> <span class="terminal-string">"=== Checking Prerequisites ==="</span> <span class="terminal-arg">&amp;&amp; \</span></p>
+                <p><span class="terminal-cmd">echo</span> <span class="terminal-arg">-n</span> <span class="terminal-string">"Terraform:   "</span> <span class="terminal-arg">&amp;&amp;</span> <span class="terminal-cmd">terraform</span> version <span class="terminal-arg">2&gt;/dev/null</span> | <span class="terminal-cmd">head</span> -1 <span class="terminal-arg">&amp;&amp; \</span></p>
+                <p><span class="terminal-cmd">echo</span> <span class="terminal-arg">-n</span> <span class="terminal-string">"AWS CLI:     "</span> <span class="terminal-arg">&amp;&amp;</span> <span class="terminal-cmd">aws</span> --version <span class="terminal-arg">2&gt;/dev/null</span> <span class="terminal-arg">&amp;&amp; \</span></p>
+                <p><span class="terminal-cmd">echo</span> <span class="terminal-arg">-n</span> <span class="terminal-string">"Ansible:     "</span> <span class="terminal-arg">&amp;&amp;</span> <span class="terminal-cmd">ansible</span> --version <span class="terminal-arg">2&gt;/dev/null</span> | <span class="terminal-cmd">head</span> -1 <span class="terminal-arg">&amp;&amp; \</span></p>
+                <p><span class="terminal-cmd">echo</span> <span class="terminal-arg">-n</span> <span class="terminal-string">"Git:         "</span> <span class="terminal-arg">&amp;&amp;</span> <span class="terminal-cmd">git</span> --version <span class="terminal-arg">2&gt;/dev/null</span> <span class="terminal-arg">&amp;&amp; \</span></p>
+                <p><span class="terminal-cmd">echo</span> <span class="terminal-string">"=== Prerequisite Check Complete ==="</span></p>
+            </div>
+            
+            <div class="terminal-code" id="code-1" style="display:none;">
+                <p class="terminal-comment"># Clone the repository and configure variables</p>
+                <p><span class="terminal-cmd">git</span> clone https://github.com/takioo8/aws-cloud-sentinel.git</p>
+                <p><span class="terminal-cmd">cd</span> aws-cloud-sentinel</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Copy the example variable file</p>
+                <p><span class="terminal-cmd">cp</span> terraform/terraform.tfvars.example terraform/terraform.tfvars</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Edit terraform.tfvars with your values (SSH key, DB password, emails)</p>
+                <p><span class="terminal-cmd">nano</span> terraform/terraform.tfvars</p>
+            </div>
+            
+            <div class="terminal-code" id="code-2" style="display:block;">
+                <p class="terminal-comment"># Navigate to terraform directory</p>
+                <p><span class="terminal-cmd">cd</span> terraform</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Initialize providers and modules</p>
+                <p><span class="terminal-cmd">terraform</span> init</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Review the execution plan (~25 resources)</p>
+                <p><span class="terminal-cmd">terraform</span> plan</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Deploy the infrastructure (takes 8-12 minutes)</p>
+                <p><span class="terminal-cmd">terraform</span> apply <span class="terminal-arg">-auto-approve</span></p>
+            </div>
+            
+            <div class="terminal-code" id="code-3" style="display:none;">
+                <p class="terminal-comment"># Generate inventory and configure the observability stack</p>
+                <p><span class="terminal-cmd">cd</span> ../ansible</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Create inventory from Terraform outputs</p>
+                <p><span class="terminal-cmd">terraform</span> output -json <span class="terminal-arg">&gt;</span> inventory.json</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Run the full configuration playbook</p>
+                <p><span class="terminal-cmd">ansible-playbook</span> -i inventory.json playbook.yml <span class="terminal-arg">\</span></p>
+                <p> <span class="terminal-arg">--private-key</span> ~/.ssh/aws-cloud-sentinel <span class="terminal-arg">\</span></p>
+                <p> <span class="terminal-arg">--user</span> ec2-user <span class="terminal-arg">\</span></p>
+                <p> <span class="terminal-arg">--ssh-common-args</span>=<span class="terminal-string">"-o StrictHostKeyChecking=no"</span></p>
+            </div>
+            
+            <div class="terminal-code" id="code-4" style="display:none;">
+                <p class="terminal-comment"># Verify the deployment and retrieve connection details</p>
+                <p><span class="terminal-cmd">cd</span> ../terraform</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Get UI Endpoints</p>
+                <p><span class="terminal-cmd">terraform</span> output grafana_url</p>
+                <p><span class="terminal-cmd">terraform</span> output prometheus_url</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Get Bastion details for SSH</p>
+                <p><span class="terminal-cmd">terraform</span> output bastion_public_ip</p>
+                <p><span class="terminal-cmd">terraform</span> output ssh_bastion_command</p>
+            </div>
+            
+            <div class="terminal-code" id="code-5" style="display:none;">
+                <p class="terminal-comment"># Network throughput test (from monitoring hub via SSH)</p>
+                <p><span class="terminal-cmd">ssh</span> -i ~/.ssh/aws-cloud-sentinel -J ec2-user@&lt;bastion-ip&gt; ec2-user@&lt;monitoring-ip&gt;</p>
+                <p><span class="terminal-cmd">bash</span> /path/to/iperf3-test.sh &lt;web-server-private-ip&gt;</p>
+                <p><br/></p>
+                <p class="terminal-comment"># CPU stress test (from web server via SSH)</p>
+                <p><span class="terminal-cmd">ssh</span> -i ~/.ssh/aws-cloud-sentinel -J ec2-user@&lt;bastion-ip&gt; ec2-user@&lt;web-server-ip&gt;</p>
+                <p><span class="terminal-cmd">sudo</span> stress-ng --cpu 2 --timeout 600s</p>
+                <p class="terminal-comment"># Watch HighCPUUsage -&gt; CriticalCPUUsage alerts fire on Grafana</p>
+            </div>
+            
+            <div class="terminal-code" id="code-6" style="display:none;">
+                <p class="terminal-comment"># Destroy the infrastructure completely</p>
+                <p><span class="terminal-cmd">cd</span> ../terraform</p>
+                <p><br/></p>
+                <p class="terminal-comment"># Destroys all ~25 AWS resources provisioned by the project</p>
+                <p><span class="terminal-cmd">terraform</span> destroy</p>
+            </div>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1950px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;">Grafana Dashboards Gallery</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2050px; left: 120px; width: 360px; height: 440px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 2070px; left: 140px; width: 320px; height: 180px; z-index: 10;">
+            <svg height="180" viewbox="0 0 320 180" width="320" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="#050b14" height="180" rx="8" width="320"></rect>
+                <circle cx="160" cy="90" fill="none" r="50" stroke="#0a1929" stroke-width="15"></circle>
+                <circle cx="160" cy="90" fill="none" r="50" stroke="#00d4ff" stroke-dasharray="200 100" stroke-linecap="round" stroke-width="15"></circle>
+                <circle cx="160" cy="90" fill="none" r="50" stroke="#FF9900" stroke-dasharray="50 250" stroke-dashoffset="-200" stroke-linecap="round" stroke-width="15"></circle>
+                <text fill="#fff" font-family="Inter, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" x="160" y="98">9</text>
+            </svg>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2270px; left: 140px; width: 320px; height: 60px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff;">Home / Summary</p>
+            <p style="font-size: 12px; font-weight: 600; color: #00d4ff; background: rgba(0,212,255,0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">9 Panels</p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2350px; left: 140px; width: 320px; height: 100px; z-index: 10;">
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.5;">Overall health status, active alert count, avg CPU/memory, network bandwidth, RDS connections, firing alerts table.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2050px; left: 540px; width: 360px; height: 440px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 2070px; left: 560px; width: 320px; height: 180px; z-index: 10;">
+            <svg height="180" viewbox="0 0 320 180" width="320" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="#050b14" height="180" rx="8" width="320"></rect>
+                <path d="M20,160 Q60,100 100,120 T180,80 T260,110 T300,50 L300,160 Z" fill="rgba(0, 212, 255, 0.2)"></path>
+                <path d="M20,160 Q60,100 100,120 T180,80 T260,110 T300,50" fill="none" stroke="#00d4ff" stroke-width="3"></path>
+                <path d="M20,160 Q80,140 140,150 T240,120 T300,130 L300,160 Z" fill="rgba(255, 153, 0, 0.2)"></path>
+                <path d="M20,160 Q80,140 140,150 T240,120 T300,130" fill="none" stroke="#FF9900" stroke-width="2"></path>
+            </svg>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2270px; left: 560px; width: 320px; height: 60px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff;">Network Performance</p>
+            <p style="font-size: 12px; font-weight: 600; color: #00d4ff; background: rgba(0,212,255,0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">8 Panels</p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2350px; left: 560px; width: 320px; height: 100px; z-index: 10;">
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.5;">Bandwidth (Mbps), throughput, packets/sec, network errors, packet drops, TCP retransmissions, established connections, latency.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2050px; left: 960px; width: 360px; height: 440px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 2070px; left: 980px; width: 320px; height: 180px; z-index: 10;">
+            <svg height="180" viewbox="0 0 320 180" width="320" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="#050b14" height="180" rx="8" width="320"></rect>
+                <path d="M20,60 L60,40 L100,80 L140,50 L180,60 L220,30 L260,70 L300,40" fill="none" stroke="#00d4ff" stroke-width="2"></path>
+                <path d="M20,100 L60,120 L100,90 L140,110 L180,100 L220,130 L260,100 L300,110" fill="none" stroke="#FF9900" stroke-width="2"></path>
+                <path d="M20,140 L60,130 L100,150 L140,140 L180,160 L220,140 L260,150 L300,130" fill="none" stroke="#a6b8c7" stroke-width="2"></path>
+            </svg>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2270px; left: 980px; width: 320px; height: 60px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff;">EC2 Host Metrics</p>
+            <p style="font-size: 12px; font-weight: 600; color: #00d4ff; background: rgba(0,212,255,0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">9 Panels</p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2350px; left: 980px; width: 320px; height: 100px; z-index: 10;">
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.5;">CPU utilization, memory usage (GB), disk usage %, disk I/O, system load, file descriptors, uptime hours, context switches.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2540px; left: 120px; width: 360px; height: 440px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 2560px; left: 140px; width: 320px; height: 180px; z-index: 10;">
+            <svg height="180" viewbox="0 0 320 180" width="320" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="#050b14" height="180" rx="8" width="320"></rect>
+                <rect fill="#00d4ff" height="80" rx="4" width="30" x="40" y="80"></rect>
+                <rect fill="#00d4ff" height="100" rx="4" width="30" x="90" y="60"></rect>
+                <rect fill="#00d4ff" height="60" rx="4" width="30" x="140" y="100"></rect>
+                <rect fill="#00d4ff" height="120" rx="4" width="30" x="190" y="40"></rect>
+                <rect fill="#FF9900" height="90" rx="4" width="30" x="240" y="70"></rect>
+            </svg>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2760px; left: 140px; width: 320px; height: 60px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff;">RDS Metrics</p>
+            <p style="font-size: 12px; font-weight: 600; color: #00d4ff; background: rgba(0,212,255,0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">8 Panels</p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2840px; left: 140px; width: 320px; height: 100px; z-index: 10;">
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.5;">RDS CPU, database connections, free storage (GB), freeable memory (GB), read/write latency, IOPS, disk queue depth.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2540px; left: 540px; width: 360px; height: 440px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 2560px; left: 560px; width: 320px; height: 180px; z-index: 10;">
+            <svg height="180" viewbox="0 0 320 180" width="320" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="#050b14" height="180" rx="8" width="320"></rect>
+                <circle cx="160" cy="90" fill="none" r="60" stroke="rgba(255, 68, 68, 0.2)" stroke-width="2"></circle>
+                <circle cx="160" cy="90" fill="none" r="40" stroke="rgba(255, 68, 68, 0.4)" stroke-width="2"></circle>
+                <circle cx="160" cy="90" fill="none" r="20" stroke="rgba(255, 68, 68, 0.6)" stroke-width="2"></circle>
+                <circle cx="160" cy="90" fill="#ff4444" r="4"></circle>
+                <circle cx="120" cy="60" fill="#ff4444" r="6"></circle>
+                <circle cx="200" cy="110" fill="#FF9900" r="5"></circle>
+                <circle cx="140" cy="130" fill="#00d4ff" r="4"></circle>
+                <circle cx="210" cy="50" fill="#ff4444" r="7"></circle>
+                <circle cx="100" cy="100" fill="#ff4444" r="3"></circle>
+            </svg>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2760px; left: 560px; width: 320px; height: 60px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff;">Security Overview</p>
+            <p style="font-size: 12px; font-weight: 600; color: #00d4ff; background: rgba(0,212,255,0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">10 Panels</p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2840px; left: 560px; width: 320px; height: 100px; z-index: 10;">
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.5;">Network/security alert counts, critical alerts, down targets, hosts with net errors, packet drops, TCP retransmissions.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2540px; left: 960px; width: 360px; height: 440px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 2560px; left: 980px; width: 320px; height: 180px; z-index: 10;">
+            <svg height="180" viewbox="0 0 320 180" width="320" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="#050b14" height="180" rx="8" width="320"></rect>
+                <rect fill="#ff4444" height="60" rx="2" width="16" x="40" y="100"></rect>
+                <rect fill="#FF9900" height="40" rx="2" width="16" x="64" y="120"></rect>
+                <rect fill="#ff4444" height="80" rx="2" width="16" x="100" y="80"></rect>
+                <rect fill="#FF9900" height="30" rx="2" width="16" x="124" y="130"></rect>
+                <rect fill="#ff4444" height="110" rx="2" width="16" x="160" y="50"></rect>
+                <rect fill="#FF9900" height="70" rx="2" width="16" x="184" y="90"></rect>
+                <rect fill="#ff4444" height="50" rx="2" width="16" x="220" y="110"></rect>
+                <rect fill="#FF9900" height="20" rx="2" width="16" x="244" y="140"></rect>
+            </svg>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2760px; left: 980px; width: 320px; height: 60px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff;">Alerting Overview</p>
+            <p style="font-size: 12px; font-weight: 600; color: #00d4ff; background: rgba(0,212,255,0.1); padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 8px;">10 Panels</p>
+        </div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2840px; left: 980px; width: 320px; height: 100px; z-index: 10;">
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.5;">Total firing, critical, warning, resource counts; timeline of active alerts, severity breakdown, full alerts table.</p>
+        </div>
+    </div>
+
+
+    <div class="slide-container">
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 0; left: 0; width: 1440px; height: 3600px; z-index: 1;">
+            <svg height="3600" width="1440" xmlns="http://www.w3.org/2000/svg">
+                <rect fill="url(#gridPattern1)" height="3600" width="1440"></rect>
+            </svg>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 100px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;">Alert Rules Explorer</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 180px; left: 220px; width: 1000px; height: 100px; z-index: 5; border-left: 4px solid #00d4ff;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 195px; left: 250px; width: 940px; height: 75px; z-index: 10;">
+            <p style="font-size: 14px; font-weight: 800; color: #00d4ff; margin-bottom: 4px;"><i class="fa-solid fa-circle-info" style="margin-right: 8px;"></i>Inhibition Rules (Prevent Alert Storms)</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">CriticalCPUUsage suppresses HighCPUUsage. CriticalMemoryUsage suppresses HighMemoryUsage. InstanceDown suppresses all other alerts for that instance.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 300px; left: 220px; width: 1000px; height: 160px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 320px; left: 250px; width: 940px; height: 120px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;"><i class="fa-solid fa-server" style="color:#00d4ff; margin-right: 12px;"></i>Host Alerts (7)</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <span class="badge-warn">HighCPUUsage</span>
+                <span class="badge-crit">CriticalCPUUsage</span>
+                <span class="badge-warn">HighMemoryUsage</span>
+                <span class="badge-crit">CriticalMemoryUsage</span>
+                <span class="badge-warn">HighDiskUsage</span>
+                <span class="badge-crit">CriticalDiskUsage</span>
+                <span class="badge-warn">HighDiskIO</span>
+            </div>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 480px; left: 220px; width: 1000px; height: 120px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 500px; left: 250px; width: 940px; height: 80px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;"><i class="fa-solid fa-network-wired" style="color:#FF9900; margin-right: 12px;"></i>Network Alerts (3)</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <span class="badge-warn">NetworkReceiveErrors</span>
+                <span class="badge-warn">NetworkTransmitErrors</span>
+                <span class="badge-warn">NetworkBandwidthSaturation</span>
+            </div>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 620px; left: 220px; width: 1000px; height: 120px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 640px; left: 250px; width: 940px; height: 80px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;"><i class="fa-solid fa-cubes" style="color:#00d4ff; margin-right: 12px;"></i>Service Alerts (5)</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <span class="badge-crit">InstanceDown</span>
+                <span class="badge-warn">PrometheusScrapeFailure</span>
+                <span class="badge-crit">NodeExporterDown</span>
+                <span class="badge-crit">WebServerDown</span>
+                <span class="badge-crit">RDSConnectivityFailure</span>
+            </div>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 760px; left: 220px; width: 1000px; height: 120px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 780px; left: 250px; width: 940px; height: 80px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;"><i class="fa-solid fa-database" style="color:#FF9900; margin-right: 12px;"></i>RDS Alerts (6)</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <span class="badge-warn">RDSHighCPU</span>
+                <span class="badge-warn">RDSLowStorage</span>
+                <span class="badge-crit">RDSCriticalLowStorage</span>
+                <span class="badge-warn">RDSHighConnections</span>
+                <span class="badge-warn">RDSHighReadLatency</span>
+                <span class="badge-warn">RDSHighWriteLatency</span>
+            </div>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 900px; left: 220px; width: 1000px; height: 120px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 920px; left: 250px; width: 940px; height: 80px; z-index: 10;">
+            <p style="font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 16px;"><i class="fa-solid fa-chart-line" style="color:#00d4ff; margin-right: 12px;"></i>Prometheus Alerts (3)</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                <span class="badge-warn">PrometheusHighMemory</span>
+                <span class="badge-warn">PrometheusRuleEvaluationSlow</span>
+                <span class="badge-crit">AlertmanagerDown</span>
+            </div>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1080px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;">Prometheus Exporters</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 1160px; left: 140px; width: 1160px; height: 420px; z-index: 5; background-color: rgba(5, 11, 20, 0.8);"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1160px; left: 155px; width: 1130px; height: 420px; z-index: 10;">
+            <div style="display: flex; padding: 25px 10px; border-bottom: 2px solid rgba(0, 212, 255, 0.4); font-weight: 800; color: #00d4ff; font-size: 18px;">
+                <div style="width: 25%;">Exporter</div>
+                <div style="width: 15%;">Port</div>
+                <div style="width: 15%;">Interval</div>
+                <div style="width: 45%;">Metrics Collected</div>
+            </div>
+            <div class="table-row" style="display: flex; padding: 25px 10px; background: rgba(0, 212, 255, 0.02);">
+                <div style="width: 25%; font-weight: 600;">Node Exporter</div>
+                <div style="width: 15%; color: #FF9900; font-family: 'JetBrains Mono', monospace;">:9100</div>
+                <div style="width: 15%;">15s</div>
+                <div style="width: 45%; color: #a6b8c7; font-size: 15px;">CPU, memory, disk I/O, network, filesystem, load, uptime</div>
+            </div>
+            <div class="table-row" style="display: flex; padding: 25px 10px;">
+                <div style="width: 25%; font-weight: 600;">CloudWatch Exporter</div>
+                <div style="width: 15%; color: #FF9900; font-family: 'JetBrains Mono', monospace;">:9106</div>
+                <div style="width: 15%;">60s</div>
+                <div style="width: 45%; color: #a6b8c7; font-size: 15px;">RDS CPU, connections, storage, latency, IOPS; EC2 status checks</div>
+            </div>
+            <div class="table-row" style="display: flex; padding: 25px 10px; background: rgba(0, 212, 255, 0.02);">
+                <div style="width: 25%; font-weight: 600;">Blackbox Exporter</div>
+                <div style="width: 15%; color: #FF9900; font-family: 'JetBrains Mono', monospace;">:9115</div>
+                <div style="width: 15%;">30s</div>
+                <div style="width: 45%; color: #a6b8c7; font-size: 15px;">HTTP probe to web server, TCP probe to RDS endpoint</div>
+            </div>
+            <div style="display: flex; padding: 25px 10px;">
+                <div style="width: 25%; font-weight: 600;">Prometheus (Self)</div>
+                <div style="width: 15%; color: #FF9900; font-family: 'JetBrains Mono', monospace;">:9090</div>
+                <div style="width: 15%;">15s</div>
+                <div style="width: 45%; color: #a6b8c7; font-size: 15px;">Rule evaluation time, TSDB stats, scrape duration</div>
+            </div>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1660px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;">Project Structure</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 1740px; left: 420px; width: 600px; height: 500px; z-index: 5; background-color: #050b14;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 1770px; left: 450px; width: 540px; height: 440px; z-index: 10;">
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: 15px; color: #a6b8c7; line-height: 2.1;">
+                <p style="color: #00d4ff; font-weight: 800;"><i class="fa-solid fa-folder-open" style="margin-right:8px;"></i>aws-cloud-sentinel/</p>
+                <div class="tree-line">
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>terraform/</p>
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>ansible/</p>
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>prometheus/</p>
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>grafana/</p>
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>exporters/</p>
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>aiops/</p>
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>scripts/</p>
+                    <p><i class="fa-solid fa-folder" style="margin-right:8px; color:#FF9900;"></i>docs/</p>
+                    <p><i class="fa-brands fa-markdown" style="margin-right:8px; color:#fff;"></i>README.md</p>
+                </div>
+            </div>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2320px; left: 420px; width: 600px; height: 60px; z-index: 10; text-align: center;">
+            <p style="font-size: 42px; font-weight: 800; color: #ffffff;"><i class="fa-solid fa-lock" style="color: #FF9900; margin-right: 16px;"></i>Security Layer</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2420px; left: 140px; width: 360px; height: 140px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2445px; left: 165px; width: 310px; height: 90px; z-index: 10;">
+            <p style="font-size: 18px; font-weight: 800; color: #00d4ff; margin-bottom: 8px;"><i class="fa-solid fa-shield-virus" style="margin-right: 8px;"></i>Amazon GuardDuty</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Continuous threat detection with a 15-minute finding frequency.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2420px; left: 540px; width: 360px; height: 140px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2445px; left: 565px; width: 310px; height: 90px; z-index: 10;">
+            <p style="font-size: 18px; font-weight: 800; color: #00d4ff; margin-bottom: 8px;"><i class="fa-solid fa-route" style="margin-right: 8px;"></i>VPC Flow Logs</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Stored in S3 bucket, KMS-encrypted with a 30-day retention policy.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2420px; left: 940px; width: 360px; height: 140px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2445px; left: 965px; width: 310px; height: 90px; z-index: 10;">
+            <p style="font-size: 18px; font-weight: 800; color: #00d4ff; margin-bottom: 8px;"><i class="fa-solid fa-user-shield" style="margin-right: 8px;"></i>IAM Least-Privilege</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Strictly scoped roles providing separate profiles per EC2 instance.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2580px; left: 340px; width: 360px; height: 140px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2605px; left: 365px; width: 310px; height: 90px; z-index: 10;">
+            <p style="font-size: 18px; font-weight: 800; color: #00d4ff; margin-bottom: 8px;"><i class="fa-solid fa-network-wired" style="margin-right: 8px;"></i>Tiered Security Groups</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">4 isolated network tiers: bastion, monitoring hub, web server, and RDS.</p>
+        </div>
+
+        <div class="glass-panel" data-object="true" data-object-type="shape" style="position: absolute; top: 2580px; left: 740px; width: 360px; height: 140px; z-index: 5;"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2605px; left: 765px; width: 310px; height: 90px; z-index: 10;">
+            <p style="font-size: 18px; font-weight: 800; color: #00d4ff; margin-bottom: 8px;"><i class="fa-solid fa-key" style="margin-right: 8px;"></i>KMS Encryption</p>
+            <p style="font-size: 14px; color: #a6b8c7; line-height: 1.4;">Enforced encryption at rest across RDS databases and S3 logging buckets.</p>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 2880px; left: 220px; width: 1000px; height: 130px; z-index: 10; text-align: center;">
+            <p style="font-size: 48px; font-weight: 800; color: #ffffff;">Ready to deploy your own observability stack?</p>
+        </div>
+
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 3030px; left: 320px; width: 800px; height: 80px; z-index: 10; display: flex; justify-content: center; gap: 24px;">
+            <p><a class="btn-cyan" href="https://github.com/takioo8/aws-cloud-sentinel" target="_blank"><i class="fa-brands fa-github" style="margin-right: 8px;"></i>Star on GitHub</a></p>
+            <p><a class="btn-outline" href="https://github.com/takioo8/aws-cloud-sentinel" target="_blank"><i class="fa-solid fa-book" style="margin-right: 8px;"></i>Read the Docs</a></p>
+            <p><a class="btn-outline" href="https://github.com/takioo8/aws-cloud-sentinel" target="_blank"><i class="fa-solid fa-rocket" style="margin-right: 8px;"></i>Quickstart Guide</a></p>
+        </div>
+
+        <div data-object="true" data-object-type="shape" style="position: absolute; top: 3380px; left: 0; width: 1440px; height: 220px; z-index: 5; background-color: #050b14; border-top: 1px solid rgba(0, 212, 255, 0.2);"></div>
+        <div data-object="true" data-object-type="textbox" style="position: absolute; top: 3450px; left: 120px; width: 1200px; height: 100px; z-index: 10; text-align: center;">
+            <p style="font-size: 24px; font-weight: 800; color: #00d4ff; margin-bottom: 16px;"><i class="fa-solid fa-shield-halved" style="color: #FF9900; margin-right: 10px;"></i>AWS Cloud Sentinel</p>
+            <p style="font-size: 14px; color: #a6b8c7;">100% Open-Source. MIT Licensed. Developed by takioo8.</p>
+            <p style="font-size: 12px; color: #a6b8c7; margin-top: 8px;">© 2026 Cloud Sentinel Project.</p>
+        </div>
+    </div>
+
+    <script>
+        function showTab(index) {
+            for(let i=0; i<=6; i++) {
+                let codeBlock = document.getElementById('code-'+i);
+                let tabBg = document.getElementById('tab-bg-'+i);
+                if(codeBlock) codeBlock.style.display = (i===index) ? 'block' : 'none';
+                if(tabBg) {
+                    tabBg.style.backgroundColor = (i===index) ? 'rgba(0, 212, 255, 0.2)' : 'rgba(10, 25, 41, 0.7)';
+                    tabBg.style.borderBottomColor = (i===index) ? '#00d4ff' : 'rgba(0, 212, 255, 0.2)';
+                }
+            }
+        }
+        function copyCode() {
+            const btn = document.getElementById('copy-btn');
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            setTimeout(() => { btn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy'; }, 2000);
+        }
+        showTab(2);
+    </script>
+</body>
+</html><!DOCTYPE html>
 
 <html lang="en">
 <head>
